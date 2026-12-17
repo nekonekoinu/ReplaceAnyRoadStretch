@@ -145,14 +145,14 @@ zip には、この MOD の直近 3 回の起動の記録（落ちた後に起�
 	<Screenshot Value="Properties/ToolOptions_en.jpg" />
 	<Screenshot Value="Properties/ToolOptions_ja.jpg" />
 	<Tag Value="Code Mod" />
-	<ModVersion Value="1.21.0-beta" />
+	<ModVersion Value="1.22.0-beta" />
 	<GameVersion Value="1.7.*" />
 	<!--The descriptions' "Source code" section points to this link-->
 	<ExternalLink Type="github" Url="https://github.com/nekonekoinu/ReplaceAnyRoadStretch" />
 	<ChangeLog>
-* New buttons in the options: "Report a problem" (makes a zip of the logs for a bug report and opens the report form on GitHub; nothing is sent automatically) and "Send a request".
-* This mod's log is now also kept for the last three game sessions, so the log of a session that crashed can be reported after a restart.
-* オプションに「不具合を報告する」（報告用に記録をまとめた zip を作り、GitHub の報告ページを開く。自動では何も送りません）と「要望を送る」のボタンを追加しました。
-* この MOD の記録を直近 3 回の起動の分だけ残すようにしました。落ちた後に起動し直しても、落ちたときの記録を報告できます。
+* Fixed: at nodes next to tapered junctions, the lanes of the two road segments could stop meeting. The game then showed "Dead end" warnings in the middle of the road, and vehicles could not drive through. This happened again each time a city was loaded. Loading a city with this version repairs these nodes.
+* With "Detailed log (troubleshooting)" on, the game's dead end warnings and any nodes whose lanes do not meet are also logged.
+* 修正: 接続区間の隣のノードで、2 本の道路の車線がつながらなくなることがありました。道路の途中に行き止まりの警告が出て、車が通れませんでした。都市を読み込むたびに起きていました。この版で都市を読み込むと直ります。
+* 「詳しい記録を出す（不具合調査用）」がオンのときは、ゲームの行き止まりの警告と、車線がつながっていないノードも記録します。
 	</ChangeLog>
 </Publish>

@@ -1092,6 +1092,12 @@ namespace SmoothRoadLaneTransitions
             return m_KerbLinks.TryGetValue(node, out approachingEdge);
         }
 
+        /// <summary>Whether the node is tapered now (DeadEndProbeSystem, 1.21.1).</summary>
+        internal bool IsTapered(Entity node)
+        {
+            return m_Applied.ContainsKey(node);
+        }
+
         // ---- stretches over several segments (1.14.1) ----
         // A stretch moved as a whole may run through nodes joining two segments of its own type (a drag over several
         // segments, 2026-12-16): its ends are moved by the junctions at either end (hold), the pieces in between by
@@ -1611,10 +1617,48 @@ namespace SmoothRoadLaneTransitions
 
         private void MarkUpdated(Entity entity)
         {
-            if (EntityManager.Exists(entity) && !EntityManager.HasComponent<Deleted>(entity) && !EntityManager.HasComponent<Updated>(entity))
+            MarkUpdatedWithEnds(EntityManager, entity);
+        }
+
+        /// <summary>
+        /// Marks an entity Updated; a segment also gets both its end nodes marked, as the game itself always does
+        /// (UpdateHeightsJob, DeleteSubElementsJob, ...). A node joining two segments that need no lanes of their own
+        /// (LaneSystem skips them) has both segments' lane ends keyed by itself (LaneReferencesSystem.FixSkippedLanesJob),
+        /// and that is redone only when the node is Updated. A segment rebuilt alone gets lane ends keyed by itself
+        /// again while its partner keeps the node's keys: the lanes no longer meet, the game shows a "Dead end" and no
+        /// vehicle drives through (seen 12/17 at nodes next to tapered junctions; 1.22.0).
+        /// </summary>
+        internal static void MarkUpdatedWithEnds(EntityManager entityManager, Entity entity)
+        {
+            if (!MarkOne(entityManager, entity) || !entityManager.HasComponent<Edge>(entity))
             {
-                EntityManager.AddComponent<Updated>(entity);
+                return;
             }
+            // A preview segment (Temp) gets its preview nodes marked, a real one its real nodes: a real node is never
+            // rebuilt for a preview.
+            bool temp = entityManager.HasComponent<Game.Tools.Temp>(entity);
+            Edge ends = entityManager.GetComponentData<Edge>(entity);
+            foreach (Entity node in new[] { ends.m_Start, ends.m_End })
+            {
+                if (node != Entity.Null && entityManager.Exists(node) && entityManager.HasComponent<Game.Tools.Temp>(node) == temp)
+                {
+                    MarkOne(entityManager, node);
+                }
+            }
+        }
+
+        /// <summary>Marks a live entity Updated; false if it does not exist or is deleted.</summary>
+        private static bool MarkOne(EntityManager entityManager, Entity entity)
+        {
+            if (entity == Entity.Null || !entityManager.Exists(entity) || entityManager.HasComponent<Deleted>(entity))
+            {
+                return false;
+            }
+            if (!entityManager.HasComponent<Updated>(entity))
+            {
+                entityManager.AddComponent<Updated>(entity);
+            }
+            return true;
         }
 
         private static bool Same(Bezier4x3 x, Bezier4x3 y)

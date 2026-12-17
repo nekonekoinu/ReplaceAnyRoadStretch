@@ -1513,7 +1513,7 @@ namespace SmoothRoadLaneTransitions
                     }
                     curve.m_Length = MathUtils.Length(curve.m_Bezier);
                     EntityManager.SetComponentData(edge, curve);
-                    EntityManager.AddComponent<Updated>(edge);
+                    RoadTaperSystem.MarkUpdatedWithEnds(EntityManager, edge);   // with its far node (1.22.0)
                 }
             }
             Mod.Log.Info($"Partial replace: new node {node.Index}:{node.Version} put back on the road's height ({delta:+0.00;-0.00} m): the game had set it from the ground there.");

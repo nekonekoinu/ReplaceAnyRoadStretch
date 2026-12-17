@@ -69,6 +69,8 @@ dotnet build -c Release
 | `Setting.cs` | Options and all texts (English and Japanese). |
 | `JunctionProbeSystem.cs` | Diagnostics for the detailed log. |
 | `ModLog.cs`, `BugReport.cs` | The mod's log (also kept in ModsData for the last three sessions) and the options' "Report a problem" and "Send a request" buttons. |
+| `LaneJoinRepairSystem.cs` | After loading, rebuilds nodes where two segments' lanes no longer meet (left by versions before 1.22.0). |
+| `DeadEndProbeSystem.cs` | Diagnostics for the detailed log: the game's "Dead end" warnings. |
 | `.github/ISSUE_TEMPLATE/` | The bug report and request forms on GitHub. |
 | `Properties/` | Paradox Mods publishing configuration and thumbnail. |
 

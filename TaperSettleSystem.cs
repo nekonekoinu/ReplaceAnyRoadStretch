@@ -73,12 +73,10 @@ namespace SmoothRoadLaneTransitions
             return EntityManager.Exists(entity) && !EntityManager.HasComponent<Deleted>(entity) && !EntityManager.HasComponent<Temp>(entity);
         }
 
+        /// <summary>Updated, with both end nodes for a segment (RoadTaperSystem.MarkUpdatedWithEnds, 1.22.0).</summary>
         private void MarkUpdated(Entity entity)
         {
-            if (!EntityManager.HasComponent<Updated>(entity))
-            {
-                EntityManager.AddComponent<Updated>(entity);
-            }
+            RoadTaperSystem.MarkUpdatedWithEnds(EntityManager, entity);
         }
     }
 }

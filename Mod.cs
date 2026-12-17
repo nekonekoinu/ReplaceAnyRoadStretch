@@ -13,7 +13,7 @@ namespace SmoothRoadLaneTransitions
     /// </summary>
     public class Mod : IMod
     {
-        public const string Version = "1.21.0";
+        public const string Version = "1.22.0";
 
         /// <summary>The game's log, and a copy in ModsData kept for three sessions for the problem report (ModLog, 1.21.0).</summary>
         public static readonly ModLog Log = new ModLog(LogManager.GetLogger(nameof(SmoothRoadLaneTransitions)).SetShowsErrorsInUI(false));
@@ -52,6 +52,9 @@ namespace SmoothRoadLaneTransitions
             updateSystem.UpdateBefore<TaperUnwindSystem, Game.Net.GeometrySystem>(SystemUpdatePhase.Modification4);
             // Once an edit is over, its tapered junctions are rebuilt by the game once more (1.12.1).
             updateSystem.UpdateAt<TaperSettleSystem>(SystemUpdatePhase.Modification1);
+            // Nodes where two segments' lanes no longer meet (left by versions before 1.22.0) are rebuilt once after
+            // loading, also before GeometrySystem (1.22.0).
+            updateSystem.UpdateAt<LaneJoinRepairSystem>(SystemUpdatePhase.Modification1);
             // ...and the terrain detail around the camera is then redrawn in full, once (1.12.3). UpdateAt puts it
             // before TerrainSystem, which is UpdateAfter in the same phase.
             updateSystem.UpdateAt<TerrainRefreshSystem>(SystemUpdatePhase.ModificationEnd);
@@ -85,6 +88,8 @@ namespace SmoothRoadLaneTransitions
             updateSystem.UpdateAt<TaperMarkSystem>(SystemUpdatePhase.PostTool);
             // Diagnostics: what the game holds for each tapered junction, logged when it changes (1.13.8).
             updateSystem.UpdateAt<JunctionProbeSystem>(SystemUpdatePhase.ModificationEnd);
+            // ...and the game's "Dead end" warnings, each logged once with what its node holds (1.21.1).
+            updateSystem.UpdateAt<DeadEndProbeSystem>(SystemUpdatePhase.UIUpdate);
         }
 
         public void OnDispose()
