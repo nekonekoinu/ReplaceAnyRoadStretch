@@ -91,7 +91,7 @@ namespace SmoothRoadLaneTransitions
             set { if (m_IncludeLaneShifts != value) { m_IncludeLaneShifts = value; RoadTaperSystem.RequestRebuild(); } }
         }
 
-        /// <summary>No U-turn connections at the junctions this mod tapers (UTurnBlockSystem removes them).</summary>
+        /// <summary>No U-turn connections at nodes joining just two road segments, of any types (UTurnBlockSystem removes them; the wording matches that since 1.22.1).</summary>
         public bool ForbidUTurns
         {
             get => m_ForbidUTurns;
@@ -344,7 +344,7 @@ namespace SmoothRoadLaneTransitions
                 case nameof(Setting.IncludeLaneShifts):
                     return ("Also where lanes only shift sideways", "Also taper where the number of lanes stays the same but the lanes shift sideways by 0.5 m or more, for example where a median or a parking lane begins or ends.");
                 case nameof(Setting.ForbidUTurns):
-                    return ("No U-turns at tapered junctions", "Where two road types meet (a node joining just those two roads), the game also connects each direction back into the other: a U-turn in the middle of the road. These U-turn connections are removed entirely, so Traffic's lane connector shows none there either. At junctions edited with Traffic's lane connector, the connections Traffic makes (including U-turns you connected by hand) are kept; only the game's own U-turns are removed.");
+                    return ("No U-turns in the middle of roads", "At a node joining just two road segments (where two road types meet, or a node in the middle of a road), the game also connects each direction back into the other: a U-turn in the middle of the road. These U-turn connections are removed entirely, so Traffic's lane connector shows none there either. Intersections of three or more roads and dead ends keep theirs. At nodes edited with Traffic's lane connector, the connections Traffic makes (including U-turns you connected by hand) are kept; only the game's own U-turns are removed.");
                 case nameof(Setting.ApplyToPreview):
                     return ("Show in the tool preview", "Also taper the preview while building, replacing or upgrading roads, so that it looks like the finished road. Turn this off if the preview misbehaves; the built road is tapered either way.");
                 case nameof(Setting.DetailedLog):
@@ -412,7 +412,7 @@ namespace SmoothRoadLaneTransitions
             yield return Tool("TaperOutsideTooltip", "Taper outside the stretch replaced: the road you replace keeps its full width from end to end, and the whole taper goes into the road next to it. If that road is too short, the mod makes room when you confirm, where it can: it removes the next node if that node only joins two segments of the same type running straight on (as the game itself does), or else moves the node farther along the road. Off: as the option \"Where the taper goes\" says (centered by default: half on each side). Stored for each junction; at a turn-lane junction, the turn-lane setting decides.");
             yield return Tool("ReplaceDragTooltip", "Choose the stretch by dragging along a road, from where you press to where you release (10 m or more). An end within 8 m of a node snaps to that node; a node is added at any other end. A click without dragging replaces the whole segment. As in the base game, the new road shifts toward the side of the road the cursor is on when you release (with snapping on, to the center or so that that edge stays in line). Off: the length set to the left is used, starting at the cursor.");
             yield return Tool("ReplaceReset", "Replace whole segments again, as in the base game.");
-            yield return Tool("UTurnTooltip", "No U-turns: removes the U-turn connections the game makes where two road types meet, so none remain (Traffic's lane connector shows none there either). Applies to every such junction in the city; the same setting as the option \"No U-turns at tapered junctions\".");
+            yield return Tool("UTurnTooltip", "No U-turns: removes the U-turn connections the game makes at nodes joining just two roads (where two road types meet, or in the middle of a road), so none remain (Traffic's lane connector shows none there either). Intersections of three or more roads and dead ends keep theirs. Applies to the whole city; the same setting as the option \"No U-turns in the middle of roads\".");
             yield return Tool("TurnLaneRight", "Right-turn lane");
             yield return Tool("TurnLaneLeft", "Left-turn lane");
             yield return Tool("TurnLaneTooltip", "On: where a two-way road you replace gains lanes in one direction, that side's curb stays in line. The new lane opens on the center side, the approaching lane continues into the through lane (the game connects lanes that line up), and the taper goes into the narrower road, so the turn lane has its full width along its whole length. Saved for each junction.");
@@ -454,7 +454,7 @@ namespace SmoothRoadLaneTransitions
                 case nameof(Setting.IncludeLaneShifts):
                     return ("車線が横にずれるだけの所にも使う", "車線の数は同じでも、中央分離帯や駐車帯が始まる・終わる所などで車線が横に 0.5m 以上ずれる場合にも、接続区間を作ります。");
                 case nameof(Setting.ForbidUTurns):
-                    return ("接続区間での U ターンを禁止する", "種類の違う道路どうしの境目（その 2 本だけがつながる所）では、ゲームが各方向から反対方向へ折り返す U ターンの接続も作ります。道路の途中での U ターンになるため、この接続を取り除いてなくします（Traffic の車線接続にも表示されません）。Traffic の車線接続で手を加えた所では、Traffic が作る接続（手で引いた U ターンを含む）は残し、ゲームが作る U ターンだけを取り除きます。");
+                    return ("道路の途中での U ターンを禁止する", "道路 2 本だけがつながる所（種類の違う道路どうしの境目や、道路の途中のノード）では、ゲームが各方向から反対方向へ折り返す U ターンの接続も作ります。道路の途中での U ターンになるため、この接続を取り除いてなくします（Traffic の車線接続にも表示されません）。3 本以上の道路が集まる交差点と行き止まりの U ターンはそのままです。Traffic の車線接続で手を加えた所では、Traffic が作る接続（手で引いた U ターンを含む）は残し、ゲームが作る U ターンだけを取り除きます。");
                 case nameof(Setting.ApplyToPreview):
                     return ("プレビューにも反映する", "道路を引く・置き換える・アップグレードするときのプレビューにも接続区間を反映して、出来上がりと同じ見た目にします。プレビューの表示がおかしいときはオフにしてください。出来上がった道路には、どちらでも反映されます。");
                 case nameof(Setting.DetailedLog):
@@ -522,7 +522,7 @@ namespace SmoothRoadLaneTransitions
             yield return Tool("TaperOutsideTooltip", "置き換えた区間の外側に接続区間を作ります。置き換える道路は指定した道路の幅で端まで固定し、接続区間はすべて隣の道路の側に作ります。隣の道路が短くて入りきらないときは、確定したときに、できる範囲でその先のノードを調整して場所を作ります。同じ種類の道路がまっすぐ続くだけのノードなら、本体と同じように取り除いて 2 本をまとめます。まとめられないときは、ノードを道路に沿って外側へずらします。オフのときは、オプションの「接続区間を取る側」に従います（既定は中央で、両側に半分ずつ）。接続区間ごとに記録します。右折レーンの接続区間では、右折レーンの決め方が優先されます。");
             yield return Tool("ReplaceDragTooltip", "道路の上をドラッグして、押した所から離した所までを置き換えます（10m 以上）。ノードから 8m 以内の端はそのノードにそろえ、それ以外の端にはノードを追加します。ドラッグせずにクリックすると、道路 1 本をまるごと置き換えます。本体と同じく、離したときのカーソルが道路のどちら側にあるかで、新しい道路を横にずらします（スナップを入れていれば、中央か、その側の端がそろう位置）。オフのときは、左の長さでカーソルの位置から置き換えます。");
             yield return Tool("ReplaceReset", "既定値（ノード全体）に戻します。ノードからノードまでの道路 1 本をまるごと置き換えます。");
-            yield return Tool("UTurnTooltip", "U ターン禁止: 種類の違う道路どうしの境目で、ゲームが作る U ターンの接続を取り除きます（接続がなくなり、Traffic の車線接続にも表示されません）。都市のすべての該当する所に効きます。オプション画面の「接続区間での U ターンを禁止する」と同じ設定です。");
+            yield return Tool("UTurnTooltip", "U ターン禁止: 道路 2 本だけがつながる所（種類の違う道路どうしの境目や、道路の途中のノード）で、ゲームが作る U ターンの接続を取り除きます（接続がなくなり、Traffic の車線接続にも表示されません）。3 本以上の道路が集まる交差点と行き止まりの U ターンはそのままです。都市全体に効きます。オプション画面の「道路の途中での U ターンを禁止する」と同じ設定です。");
             yield return Tool("TurnLaneRight", "右折レーン");
             yield return Tool("TurnLaneLeft", "左折レーン");
             yield return Tool("TurnLaneTooltip", "オンにすると、道路ツールで置き換える所で、両方向の道路の片方向だけ車線が増えるとき、その方向の歩道側の車道の端をまっすぐにそろえます。増えた車線は中央側にでき、手前の車線は直進車線につながります（本体は位置のそろった車線どうしをつなぎます）。接続区間は狭い道路の中に取るので、曲がる車線は全長にわたって本来の幅になります。接続区間ごとに保存されます。");

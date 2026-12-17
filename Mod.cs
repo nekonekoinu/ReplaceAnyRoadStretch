@@ -13,7 +13,7 @@ namespace SmoothRoadLaneTransitions
     /// </summary>
     public class Mod : IMod
     {
-        public const string Version = "1.22.0";
+        public const string Version = "1.22.1";
 
         /// <summary>The game's log, and a copy in ModsData kept for three sessions for the problem report (ModLog, 1.21.0).</summary>
         public static readonly ModLog Log = new ModLog(LogManager.GetLogger(nameof(SmoothRoadLaneTransitions)).SetShowsErrorsInUI(false));

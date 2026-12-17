@@ -17,7 +17,7 @@ This mod was developed with the help of AI (Claude by Anthropic). The English te
 - **Per-junction taper length** from the road tool in Replace mode (10 to 300 m, or none), saved with the city.
 - **Taper outside the stretch replaced**: the replaced road keeps its full width and the taper goes into the neighboring road. If that road is too short, room is made on confirming: the next node is removed where the road simply runs on, or moved along the road.
 - **Turn lanes**: where a two-way road gains a lane in one direction, the curb side stays straight and the new lane opens on the center side.
-- **No U-turns at tapered junctions** (option).
+- **No U-turns in the middle of roads** (option): at nodes joining just two roads, where two road types meet or in the middle of a road.
 - Lengths shown on the road in Replace mode, and the "Placement" (mirror) row for Road Builder roads.
 
 The tapered shapes are not stored in the save; only the per-junction settings are. Turning off "Enabled" in the options restores the original shapes.
@@ -61,7 +61,7 @@ dotnet build -c Release
 | `PartialReplaceSystem.cs`, `PartialReplacePath.cs`, `PartialReplaceMerge.cs` | Partial replace in Replace mode: the preview of the result, then the game's own node placement and replace applied step by step; room made outside the stretch. |
 | `RoadTaperSystem.cs` | Runs right after the game's GeometrySystem: finds plain nodes where the lanes change and stretches them into tapers; per-junction settings saved with the city; highways left to a mod with the same function when one is installed. |
 | `TaperGeometry.cs` | The taper geometry (cutting the segments back and stretching the node pieces). |
-| `UTurnBlockSystem.cs` | Removes the game's U-turn connections at tapered junctions; lane links for turn lanes. |
+| `UTurnBlockSystem.cs` | Removes the game's U-turn connections at nodes joining just two roads; lane links for turn lanes. |
 | `TaperUnwindSystem.cs`, `TaperSettleSystem.cs`, `TerrainRefreshSystem.cs` | Restore the game's shapes before it rebuilds, rebuild once an edit is over, and redraw the terrain detail. |
 | `TaperUISystem.cs`, `SmoothRoadLaneTransitions.ui.js` | The rows added to the road tool's options. |
 | `ReplaceLengthTooltipSystem.cs`, `TaperMarkSystem.cs`, `OverlayHeight.cs` | Lengths and taper marks shown in Replace mode. |
@@ -101,7 +101,7 @@ Cities: Skylines II のコード MOD です。道路ツールの置換モード�
 - 置換モードの道路ツールで、接続区間ごとの長さ（10〜300m、または、なし）。都市に保存されます。
 - 置き換えた区間の外側に接続区間を作る: 置き換える道路は指定した道路の幅で固定し、接続区間は隣の道路に作ります。隣の道路が短いときは、確定時に先のノードを取り除くか、道路に沿ってずらして場所を作ります。
 - 右折レーン: 両方向の道路で片方向だけ車線が増えるとき、歩道側の端をまっすぐにそろえ、増えた車線を中央側に作ります（右側通行では左折レーン）。
-- 接続区間での U ターン禁止（オプション）。
+- 道路の途中での U ターン禁止（オプション）: 道路 2 本だけがつながる所（種類の違う道路どうしの境目や、道路の途中のノード）が対象です。
 - 置換モードでの長さの表示と、Road Builder の道路での「配置」（反転）の行。
 
 引き伸ばした形はセーブに保存せず、接続区間ごとの設定だけを保存します。オプションの「有効」をオフにすると元の形に戻ります。

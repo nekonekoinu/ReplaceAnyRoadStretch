@@ -22,7 +22,7 @@ Where the number of lanes changes, the short node between the two road types is 
 * **Lane taper:** by default 15 m on roads and 100 m on highways, however many lanes are added or dropped (set in the options). In Replace mode, set a length for the junctions you replace (10 to 300 m, or none).
 * **Taper outside the stretch replaced:** the road you replace keeps its full width, and the taper goes into the neighboring road. If that road is too short, the mod makes room when you confirm: it removes the next node where the road simply runs on, or moves that node along the road.
 * **Turn lanes:** where a two-way road gains a lane in one direction, the curb side stays straight, so the new lane opens on the center side as a turn lane (right-turn lane in left-hand traffic, left-turn lane in right-hand traffic).
-* **No U-turns at tapered junctions** (option): removes the U-turn connections the game creates in the middle of the road where two road types meet.
+* **No U-turns in the middle of roads** (option): removes the U-turn connections the game creates at nodes joining just two roads (where two road types meet, or in the middle of a road).
 * Lengths shown on the road in Replace mode, and the "Placement" (mirror) row for Road Builder roads.
 
 ## How to use
@@ -87,7 +87,7 @@ The lane taper is inspired by Smooth Highway Lane Transitions by DEKESKUI. This 
 * **接続区間の長さ:** 既定は、増える・減る車線の数にかかわらず、一般道 15m、高速道路 100m です（オプションで変更）。置換モードでは、置き換える接続区間の長さ（10〜300m、または、なし）を決められます。
 * **置き換えた区間の外側に接続区間を作る:** 置き換える道路は指定した道路の幅で固定し、接続区間は隣の道路の側に作ります。隣の道路が短いときは、確定時に場所を作ります（道路がそのまま続くだけの先のノードを取り除くか、道路に沿ってずらします）。
 * **右折レーン:** 両方向の道路で片方向だけ車線が増えるとき、歩道側の端をまっすぐにそろえて、増えた車線を中央側の右折レーンにします（右側通行では左折レーン）。
-* **接続区間での U ターン禁止**（オプション）: 種類の違う道路どうしの境目で、本体が道路の途中に作る U ターンの接続を取り除きます。
+* **道路の途中での U ターン禁止**（オプション）: 道路 2 本だけがつながる所（種類の違う道路どうしの境目や、道路の途中のノード）で、本体が作る U ターンの接続を取り除きます。
 * 置換モードでの長さの表示と、Road Builder の道路での「配置」（反転）の行。
 
 ## 使い方
@@ -145,11 +145,16 @@ zip には、この MOD の直近 3 回の起動の記録（落ちた後に起�
 	<Screenshot Value="Properties/ToolOptions_en.jpg" />
 	<Screenshot Value="Properties/ToolOptions_ja.jpg" />
 	<Tag Value="Code Mod" />
-	<ModVersion Value="1.22.0-beta" />
+	<ModVersion Value="1.22.1-beta" />
 	<GameVersion Value="1.7.*" />
 	<!--The descriptions' "Source code" section points to this link-->
 	<ExternalLink Type="github" Url="https://github.com/nekonekoinu/ReplaceAnyRoadStretch" />
 	<ChangeLog>
+1.22.1
+* The option "No U-turns at tapered junctions" is now called "No U-turns in the middle of roads", and its description says what it does: as before, it applies at every node joining just two roads (where two road types meet, or in the middle of a road), not only at tapered junctions.
+* オプション「接続区間での U ターンを禁止する」を「道路の途中での U ターンを禁止する」に改め、説明を実際の動きに合わせました。以前から、接続区間に限らず、道路 2 本だけがつながる所すべて（種類の違う道路どうしの境目や、道路の途中のノード）が対象です。
+
+1.22.0
 * Fixed: at nodes next to tapered junctions, the lanes of the two road segments could stop meeting. The game then showed "Dead end" warnings in the middle of the road, and vehicles could not drive through. This happened again each time a city was loaded. Loading a city with this version repairs these nodes.
 * With "Detailed log (troubleshooting)" on, the game's dead end warnings and any nodes whose lanes do not meet are also logged.
 * 修正: 接続区間の隣のノードで、2 本の道路の車線がつながらなくなることがありました。道路の途中に行き止まりの警告が出て、車が通れませんでした。都市を読み込むたびに起きていました。この版で都市を読み込むと直ります。

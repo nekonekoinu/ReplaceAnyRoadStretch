@@ -3,7 +3,7 @@
  *
  * Id: SmoothRoadLaneTransitions
  * Author: nekonekoinu
- * Version: 1.22.0
+ * Version: 1.22.1
  * Dependencies:
  *
  * (The game reads the lines above up to the first one without a colon. Without "Dependencies:" it fails with a
@@ -74,7 +74,7 @@ const L = {
     replaceReset: [KEY + "ReplaceReset", "Replace whole segments"],
     replaceDrag: [KEY + "ReplaceDrag", "Drag"],
     replaceDragTooltip: [KEY + "ReplaceDragTooltip", "Choose the stretch by dragging along a road."],
-    uTurnTooltip: [KEY + "UTurnTooltip", "No U-turns where two road types meet (the whole city)."],
+    uTurnTooltip: [KEY + "UTurnTooltip", "No U-turns at nodes joining just two roads (the whole city)."],
     turnLaneRight: [KEY + "TurnLaneRight", "Right-turn lane"],
     turnLaneLeft: [KEY + "TurnLaneLeft", "Left-turn lane"],
     turnLaneTooltip: [KEY + "TurnLaneTooltip", "Where a two-way road gains lanes in one direction, keep that side's curb in line: the new lane opens on the center side and the approaching lane runs on into the through lane."],
