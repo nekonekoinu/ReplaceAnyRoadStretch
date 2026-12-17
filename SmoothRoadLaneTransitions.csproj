@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <AssemblyName>SmoothRoadLaneTransitions</AssemblyName>
+    <RootNamespace>SmoothRoadLaneTransitions</RootNamespace>
+    <Version>1.19.2</Version>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <DebugType>none</DebugType>
+    <ManagedPath>C:\Program Files (x86)\Steam\steamapps\common\Cities Skylines II\Cities2_Data\Managed</ManagedPath>
+  </PropertyGroup>
+
+  <!-- Output goes outside the game folder (see Directory.Build.props); anything left in a
+       local bin/ or obj/ from an older build must not be compiled in. -->
+  <ItemGroup>
+    <Compile Remove="bin\**;obj\**" />
+    <!-- The UI module's source is kept as .ui.js: the game loads every .mjs under its LocalLow folder,
+         this project folder included. It is copied to the output as SmoothRoadLaneTransitions.mjs. -->
+    <None Include="SmoothRoadLaneTransitions.ui.js" Link="SmoothRoadLaneTransitions.mjs" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="Game;Colossal.Core;Colossal.Logging;Colossal.IO.AssetDatabase;Colossal.Localization;Colossal.Mathematics;Colossal.UI.Binding;Unity.Entities;Unity.Collections;Unity.Mathematics;Unity.Burst;UnityEngine.CoreModule">
+      <HintPath>$(ManagedPath)\%(Identity).dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+</Project>

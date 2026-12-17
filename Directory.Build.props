@@ -1,0 +1,10 @@
+<Project>
+
+  <!-- The game scans its whole LocalLow folder for mod DLLs, so build output must not land
+       inside it: a second copy under bin/ or obj/ is reported as "another version of this mod". -->
+  <PropertyGroup>
+    <BaseOutputPath>$(LOCALAPPDATA)\CS2ModsBuild\$(MSBuildProjectName)\bin\</BaseOutputPath>
+    <BaseIntermediateOutputPath>$(LOCALAPPDATA)\CS2ModsBuild\$(MSBuildProjectName)\obj\</BaseIntermediateOutputPath>
+  </PropertyGroup>
+
+</Project>

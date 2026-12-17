@@ -1,0 +1,11 @@
+# Build output (normally outside this folder, see Directory.Build.props)
+bin/
+obj/
+.vs/
+*.user
+
+# Local only: development notes, publishing checklist, deployment helper
+DEVNOTES.md
+PUBLISHING.md
+deploy_after_exit.ps1
+deploy.log
