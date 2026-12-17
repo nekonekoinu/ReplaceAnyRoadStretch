@@ -29,9 +29,9 @@ Where the number of lanes changes, the short node between the two road types is 
 
 **Compatibility**
 * **Traffic:** works alongside it. Lane connections you made by hand are kept.
-* **Smooth Highway Lane Transitions:** with "Junctions between two highways" set to Automatic (the default), highway-to-highway tapers are left to that mod. Its version 1.0.1 and later cannot be paused by this mod, so do not choose "This mod" while it is installed.
+* **Mods that smooth highway lane changes:** while a mod with the same function for highways is installed, junctions between two highways are left to it, and this mod makes the other tapers (partial replace works on highways either way). To have this mod taper highways too, disable that mod. Do not let two mods reshape the same junctions.
 * **Road Builder:** supported, including mirrored placement.
-* No dependencies. The tapered shapes are not stored in the save; only the per-junction settings are stored in the city. Turning the mod off restores the original shapes.
+* No dependencies. The tapered shapes are not stored in the save; only the per-junction settings are stored in the city. Turning off "Enabled" in the options restores the original shapes.
 
 **Where no taper is made**
 Nodes with crosswalks, traffic lights, roundabouts, level crossings or all-way stops; nodes joining three or more segments; sharp bends; places where a one-way road meets a two-way road; roads that belong to buildings.
@@ -40,7 +40,13 @@ Nodes with crosswalks, traffic lights, roundabouts, level crossings or all-way s
 * Zoning and buildings follow the road's centerline and normal width, so along a taper the sidewalk of the narrower road may overlap nearby buildings slightly or leave a small gap (option "Where the taper goes").
 * Lane markings inside a taper use the game's node style (for example, a yellow center line becomes a white dashed line).
 * The room made outside when you confirm is not shown in the preview.
-* Loading a save without the mod, and cities with right-hand traffic, have not been fully tested yet.
+
+**Removing the mod**
+A city saved with the mod loads without it. The road surfaces return to the base game's shape at once, but lanes and lane markings are stored in the save, so they keep the tapered course until those roads are rebuilt (for example by replacing or upgrading them). To remove the mod cleanly:
+1. Turn off "Enabled" in the options. The roads are rebuilt in the base game's shape, lanes and markings included.
+2. Save the city.
+3. Remove the mod.
+Saving a city without the mod drops the per-junction settings.
 
 **Bug reports**
 Please attach Logs/SmoothRoadLaneTransitions.log (in AppData/LocalLow/Colossal Order/Cities Skylines II; SmoothRoadLaneTransitions is the mod's internal name). For problems that are hard to reproduce, first turn on "Detailed log (troubleshooting)" in the options.
@@ -62,34 +68,40 @@ The lane taper is inspired by Smooth Highway Lane Transitions by DEKESKUI. This 
 **できること**
 ゲーム本体の道路ツールの置換モードは、いつもノードからノードまでの道路 1 本をまるごと置き換えます。この MOD を使うと、道路の好きな範囲だけを置き換えられます。カーソルから決めた長さか、ドラッグした区間（複数の道路にまたがってもかまいません）を選びます。両端にノードを追加し、その区間に本体の置換をかけるので、費用やアップグレードは本体と同じように扱われます。クリックする前に、プレビューで置き換えた後の形を確認できます。
 
-車線の数が変わる所では、2 種類の道路の間の短いつなぎ目を長く引き伸ばして、車道の端・車線の線・車線が急に折れずに少しずつ寄るようにします（つなぎ目幅）。一般道と高速道路の両方で使え、置換以外のモードで引いた道路にも効きます。
+車線の数が変わる所では、2 種類の道路の間の短い接続部分を長く引き伸ばして、車道の端・車線の線・車線が急に折れずに少しずつ寄るようにします（この引き伸ばした部分を「接続区間」と呼びます）。一般道と高速道路の両方で使え、置換以外のモードで引いた道路にも効きます。
 
 * **部分置換:** 置換モードで長さ（10〜200m）を選ぶか、「ドラッグ」をオンにします。ノードから 8m 以内の端はそのノードから始め、それ以外の端にはノードを追加します。
-* **つなぎ目幅:** 既定は、増える・減る車線の数にかかわらず、一般道 15m、高速道路 100m です（オプションで変更）。置換モードでは、置き換えるつなぎ目の長さ（10〜300m、または、なし）を決められます。
-* **置き換えた区間の外側につなぎ目幅を付ける:** 置き換えた道路は本来の幅のままにし、つなぎ目幅は隣の道路に付けます。隣の道路が短いときは、確定時に場所を作ります（道路がそのまま続くだけの先のノードを取り除くか、道路に沿ってずらします）。
+* **接続区間の長さ:** 既定は、増える・減る車線の数にかかわらず、一般道 15m、高速道路 100m です（オプションで変更）。置換モードでは、置き換える接続区間の長さ（10〜300m、または、なし）を決められます。
+* **置き換えた区間の外側に接続区間を作る:** 置き換える道路は指定した道路の幅で固定し、接続区間は隣の道路の側に作ります。隣の道路が短いときは、確定時に場所を作ります（道路がそのまま続くだけの先のノードを取り除くか、道路に沿ってずらします）。
 * **右折レーン:** 両方向の道路で片方向だけ車線が増えるとき、歩道側の端をまっすぐにそろえて、増えた車線を中央側の右折レーンにします（右側通行では左折レーン）。
-* **つなぎ目での U ターン禁止**（オプション）: 種類の違う道路どうしのつなぎ目で、本体が道路の途中に作る U ターンの接続を取り除きます。
+* **接続区間での U ターン禁止**（オプション）: 種類の違う道路どうしの境目で、本体が道路の途中に作る U ターンの接続を取り除きます。
 * 置換モードでの長さの表示と、Road Builder の道路での「配置」（反転）の行。
 
 **使い方**
-1. 道路ツールで新しい道路の種類を選び、置換モードにすると、ツールの欄に「置換する長さ」と「つなぎ目幅」の行が出ます。
+1. 道路ツールで新しい道路の種類を選び、置換モードにすると、ツールの欄に「置換する長さ」と「接続区間の長さ」の行が出ます。
 2. 長さを選んで道路をクリックするか、「ドラッグ」をオンにして道路の上をドラッグします。
-3. 置き換える所のつなぎ目幅は、「つなぎ目幅」の行で決めます。
+3. 置き換える所の接続区間の長さは、「接続区間の長さ」の行で決めます。
 
 **ほかの MOD との関係**
 * **Traffic:** 併用できます。手で引いた車線の接続は残します。
-* **Smooth Highway Lane Transitions:** 「高速道路どうしのつなぎ目」が「自動」（既定）なら、高速道路どうしのつなぎ目幅はそちらに任せます。そちらの 1.0.1 以降はこの MOD から止められないので、入れたまま「この MOD」を選ばないでください。
+* **高速道路の車線の増減をなめらかにする MOD:** 高速道路で同じ機能を持つ MOD が入っているときは、高速道路どうしの接続区間はそちらに任せ、この MOD はそれ以外の接続区間を作ります（高速道路での部分置換は、どちらでも使えます）。高速道路どうしもこの MOD で作るには、その MOD を無効にしてください。同じ所を 2 つの MOD で加工しないようにしてください。
 * **Road Builder:** 対応しています（反転して置くことも含みます）。
-* 必須の MOD はありません。引き伸ばした形はセーブに保存せず、つなぎ目ごとの設定だけを都市に保存します。MOD をオフにすると元の形に戻ります。
+* 必須の MOD はありません。引き伸ばした形はセーブに保存せず、接続区間ごとの設定だけを都市に保存します。オプションの「有効」をオフにすると元の形に戻ります。
 
-**つなぎ目幅を付けない所**
+**接続区間を作らない所**
 横断歩道・信号・ラウンドアバウト・踏切・全方向一時停止のあるノード、3 本以上の道路が集まるノード、急な曲がり、一方通行と両方向の道路が接する所、建物などに属する道路。
 
 **既知の制約（β版）**
-* 区画と建物は道路の中心線と本来の幅で決まるため、つなぎ目幅の部分では、狭い道路の歩道が建物に少し食い込むか、すき間ができます（オプション「つなぎ目幅を取る側」で選べます）。
-* つなぎ目幅の部分の車線の線は、本体のノード用の描き方になります（黄色の中央線が白の破線になるなど）。
+* 区画と建物は道路の中心線と本来の幅で決まるため、接続区間では、狭い道路の歩道が建物に少し食い込むか、すき間ができます（オプション「接続区間を取る側」で選べます）。
+* 接続区間の車線の線は、本体のノード用の描き方になります（黄色の中央線が白の破線になるなど）。
 * 確定時に外側に場所を作る処理は、プレビューには表示されません。
-* MOD を外してセーブを読み込む場合と、右側通行の都市での動作は、まだ十分に試していません。
+
+**MOD を外すとき**
+この MOD を使って保存した都市は、MOD を外しても読み込めます。道路の面はすぐ本体の形に戻りますが、車線と白線はセーブに保存されているため、その道路が作り直されるまで（置き換えやアップグレードをするまで）接続区間の形のまま残ります。きれいに外すには、次の順にしてください。
+1. オプションの「有効」をオフにする（車線と白線も含めて、道路が本体の形に作り直されます）。
+2. 都市をセーブする。
+3. MOD を外す。
+MOD なしで都市をセーブすると、接続区間ごとの設定は消えます。
 
 **不具合の報告**
 Logs/SmoothRoadLaneTransitions.log（AppData/LocalLow/Colossal Order/Cities Skylines II の中。SmoothRoadLaneTransitions はこの MOD の内部の名前です）を添えてください。再現しにくい不具合は、先にオプションの「詳しい記録を出す（不具合調査用）」をオンにしてください。
@@ -98,11 +110,18 @@ Logs/SmoothRoadLaneTransitions.log（AppData/LocalLow/Colossal Order/Cities Skyl
 ソースコードは MIT ライセンスで GitHub に公開しています（このページの GitHub のリンクを参照）。
 
 **クレジット**
-つなぎ目幅は、DEKESKUI さんの Smooth Highway Lane Transitions を参考にしました。この MOD はそれとは別に作ったもので、一般道への対応、つなぎ目ごとの長さ、右折レーンなどを加えています。
+接続区間の考え方は、DEKESKUI さんの Smooth Highway Lane Transitions を参考にしました。この MOD はそれとは別に作ったもので、一般道への対応、接続区間ごとの長さ、右折レーンなどを加えています。
 	</LongDescription>
 	<Thumbnail Value="Properties/Thumbnail.png" />
+	<!--Previews of partial replacements (cropped from in-game screenshots), the same highways with the mod off and on, then the road tool's rows with numbered notes (English, Japanese)-->
+	<Screenshot Value="Properties/Replace_TurnLane.png" />
+	<Screenshot Value="Properties/Replace_HighwayDrag.png" />
+	<Screenshot Value="Properties/Replace_Highway.png" />
+	<Screenshot Value="Properties/Compare_OnOff.png" />
+	<Screenshot Value="Properties/ToolOptions_en.png" />
+	<Screenshot Value="Properties/ToolOptions_ja.png" />
 	<Tag Value="Code Mod" />
-	<ModVersion Value="1.20.2-beta" />
+	<ModVersion Value="1.20.7-beta" />
 	<GameVersion Value="1.7.*" />
 	<!--The descriptions' "Source code" section points to this link-->
 	<ExternalLink Type="github" Url="https://github.com/nekonekoinu/ReplaceAnyRoadStretch" />

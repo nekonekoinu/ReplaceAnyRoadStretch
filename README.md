@@ -20,7 +20,11 @@ This mod was developed with the help of AI (Claude by Anthropic). The English te
 - **No U-turns at tapered junctions** (option).
 - Lengths shown on the road in Replace mode, and the "Placement" (mirror) row for Road Builder roads.
 
-The tapered shapes are not stored in the save; only the per-junction settings are. Turning the mod off restores the original shapes.
+The tapered shapes are not stored in the save; only the per-junction settings are. Turning off "Enabled" in the options restores the original shapes.
+
+## Removing the mod
+
+A city saved with the mod loads without it. Road surfaces return to the base game's shape at once, but lanes and lane markings are stored in the save and keep the tapered course until those roads are rebuilt. To remove the mod cleanly: turn off "Enabled" in the options (the roads are rebuilt in the base game's shape, lanes and markings included), save the city, then remove the mod. Saving a city without the mod drops the per-junction settings.
 
 ## Building
 
@@ -42,7 +46,7 @@ dotnet build -c Release
 | File | What it does |
 |---|---|
 | `PartialReplaceSystem.cs`, `PartialReplacePath.cs`, `PartialReplaceMerge.cs` | Partial replace in Replace mode: the preview of the result, then the game's own node placement and replace applied step by step; room made outside the stretch. |
-| `RoadTaperSystem.cs` | Runs right after the game's GeometrySystem: finds plain nodes where the lanes change and stretches them into tapers; per-junction settings saved with the city; highway handling with Smooth Highway Lane Transitions. |
+| `RoadTaperSystem.cs` | Runs right after the game's GeometrySystem: finds plain nodes where the lanes change and stretches them into tapers; per-junction settings saved with the city; highways left to a mod with the same function when one is installed. |
 | `TaperGeometry.cs` | The taper geometry (cutting the segments back and stretching the node pieces). |
 | `UTurnBlockSystem.cs` | Removes the game's U-turn connections at tapered junctions; lane links for turn lanes. |
 | `TaperUnwindSystem.cs`, `TaperSettleSystem.cs`, `TerrainRefreshSystem.cs` | Restore the game's shapes before it rebuilds, rebuild once an edit is over, and redraw the terrain detail. |
@@ -65,7 +69,7 @@ The lane taper is inspired by [Smooth Highway Lane Transitions](https://mods.par
 
 ## 日本語
 
-Cities: Skylines II のコード MOD です。道路ツールの置換モードで、道路 1 本まるごとではなく、好きな範囲だけを置き換えられるようにします。範囲は、カーソルから決めた長さか、ドラッグした区間です。車線の数が変わる所では、2 種類の道路の間のつなぎ目を長く引き伸ばし、車道の端・車線の線・車線が急に折れずに少しずつ寄るようにします（つなぎ目幅）。
+Cities: Skylines II のコード MOD です。道路ツールの置換モードで、道路 1 本まるごとではなく、好きな範囲だけを置き換えられるようにします。範囲は、カーソルから決めた長さか、ドラッグした区間です。車線の数が変わる所では、2 種類の道路の間の接続部分を長く引き伸ばし、車道の端・車線の線・車線が急に折れずに少しずつ寄るようにします（この引き伸ばした部分を「接続区間」と呼びます）。
 
 **公開β版です**（ゲームの版 1.7）。Paradox Mods: *（公開後にリンク）*
 
@@ -76,14 +80,18 @@ Cities: Skylines II のコード MOD です。道路ツールの置換モード�
 ### できること
 
 - 置換モードでの部分置換: カーソルから決めた長さ（10〜200m）か、ドラッグした区間（複数の道路にまたがってもかまいません）だけを置き換えます。両端にノードを追加し、その区間に本体の置換をかけるので、費用やアップグレードは本体と同じように扱われます。プレビューに置き換えた後の形を表示します。
-- 一般道と高速道路のつなぎ目幅（ツールのプレビューと、置換以外のモードで引いた道路にも反映）。既定の長さは、増える・減る車線の数にかかわらず、一般道 15m、高速道路 100m（オプション）。
-- 置換モードの道路ツールで、つなぎ目ごとの長さ（10〜300m、または、なし）。都市に保存されます。
-- 置き換えた区間の外側につなぎ目幅を付ける: 置き換えた道路は本来の幅のまま、つなぎ目幅は隣の道路に付けます。隣の道路が短いときは、確定時に先のノードを取り除くか、道路に沿ってずらして場所を作ります。
+- 一般道と高速道路の接続区間（ツールのプレビューと、置換以外のモードで引いた道路にも反映）。既定の長さは、増える・減る車線の数にかかわらず、一般道 15m、高速道路 100m（オプション）。
+- 置換モードの道路ツールで、接続区間ごとの長さ（10〜300m、または、なし）。都市に保存されます。
+- 置き換えた区間の外側に接続区間を作る: 置き換える道路は指定した道路の幅で固定し、接続区間は隣の道路に作ります。隣の道路が短いときは、確定時に先のノードを取り除くか、道路に沿ってずらして場所を作ります。
 - 右折レーン: 両方向の道路で片方向だけ車線が増えるとき、歩道側の端をまっすぐにそろえ、増えた車線を中央側に作ります（右側通行では左折レーン）。
-- つなぎ目での U ターン禁止（オプション）。
+- 接続区間での U ターン禁止（オプション）。
 - 置換モードでの長さの表示と、Road Builder の道路での「配置」（反転）の行。
 
-引き伸ばした形はセーブに保存せず、つなぎ目ごとの設定だけを保存します。MOD をオフにすると元の形に戻ります。
+引き伸ばした形はセーブに保存せず、接続区間ごとの設定だけを保存します。オプションの「有効」をオフにすると元の形に戻ります。
+
+### MOD を外すとき
+
+この MOD を使って保存した都市は、MOD を外しても読み込めます。道路の面はすぐ本体の形に戻りますが、車線と白線はセーブに保存されているため、その道路が作り直されるまで接続区間の形のまま残ります。きれいに外すには、オプションの「有効」をオフにして（車線と白線も含めて、道路が本体の形に作り直されます）、都市をセーブしてから MOD を外してください。MOD なしで都市をセーブすると、接続区間ごとの設定は消えます。
 
 ### ビルド
 
@@ -104,4 +112,4 @@ MIT ライセンスです（`LICENSE` を参照）。
 
 ### クレジット
 
-つなぎ目幅は、DEKESKUI さんの [Smooth Highway Lane Transitions](https://mods.paradoxplaza.com/mods/171273/Windows) を参考にしました。この MOD はそれとは別に作ったもので、一般道への対応、つなぎ目ごとの長さ、右折レーンなどを加えています。
+接続区間の考え方は、DEKESKUI さんの [Smooth Highway Lane Transitions](https://mods.paradoxplaza.com/mods/171273/Windows) を参考にしました。この MOD はそれとは別に作ったもので、一般道への対応、接続区間ごとの長さ、右折レーンなどを加えています。

@@ -1204,23 +1204,18 @@ namespace SmoothRoadLaneTransitions
         /// </summary>
         private void ResolveHighwayOwnership()
         {
-            ComponentSystemBase shlt = null;
+            // 1.20.5 (the user, 2026-12-17): no option. Smooth Highway Lane Transitions 1.0.1 and later cannot be paused
+            // from here (they reshape at rendering), so while it is installed, junctions between two highways are left to
+            // it; otherwise this mod tapers them too. Players choose by enabling or disabling it.
             bool installed = false;
             try
             {
                 foreach (System.Reflection.Assembly assembly in AppDomain.CurrentDomain.GetAssemblies())
                 {
-                    // 1.19.0: its mod class as well. SHLT 1.0.1 and later moved the taper to rendering (its changelog,
-                    // 2026-12-15), so its TaperSystem may no longer be what reshapes the junctions, or may be gone.
-                    if (assembly.GetType(ShltModType, false) != null)
+                    if (assembly.GetType(ShltModType, false) != null || assembly.GetType(ShltSystemType, false) != null)
                     {
                         installed = true;
-                    }
-                    Type type = assembly.GetType(ShltSystemType, false);
-                    if (type != null)
-                    {
-                        installed = true;
-                        shlt ??= World.GetExistingSystemManaged(type);
+                        break;
                     }
                 }
             }
@@ -1228,23 +1223,8 @@ namespace SmoothRoadLaneTransitions
             {
                 Mod.Log.Warn($"Looking for Smooth Highway Lane Transitions failed: {e.Message}");
             }
-
             ShltPresent = installed;
-            HighwayHandling mode = Mod.Setting != null ? Mod.Setting.Highways : HighwayHandling.Auto;
-            OwnHighways = mode == HighwayHandling.ThisMod || (mode == HighwayHandling.Auto && !ShltPresent);
-            if (shlt != null)
-            {
-                bool shltOn = mode != HighwayHandling.ThisMod;
-                if (shlt.Enabled != shltOn)
-                {
-                    shlt.Enabled = shltOn;
-                    Mod.Log.Info($"Smooth Highway Lane Transitions {(shltOn ? "resumed" : "paused: this mod tapers highways")}.");
-                }
-            }
-            if (installed && mode == HighwayHandling.ThisMod)
-            {
-                Mod.Log.Warn("Highways are set to \"This mod\" with Smooth Highway Lane Transitions installed: its version 1.0.1 and later cannot be paused, so both mods may reshape the same highway junctions. Disable it, or set highways to Automatic.");
-            }
+            OwnHighways = !installed;
         }
 
         // ---- per-junction lengths ----

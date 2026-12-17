@@ -13,7 +13,7 @@ namespace SmoothRoadLaneTransitions
     /// </summary>
     public class Mod : IMod
     {
-        public const string Version = "1.20.2";
+        public const string Version = "1.20.7";
 
         public static readonly ILog Log = LogManager.GetLogger(nameof(SmoothRoadLaneTransitions)).SetShowsErrorsInUI(false);
 

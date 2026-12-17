@@ -17,14 +17,6 @@ namespace SmoothRoadLaneTransitions
         NarrowerRoad,
     }
 
-    /// <summary>Who tapers junctions between two highways.</summary>
-    public enum HighwayHandling
-    {
-        Auto,       // this mod, unless Smooth Highway Lane Transitions is installed
-        ThisMod,    // this mod; Smooth Highway Lane Transitions 1.0.0 is paused (later versions cannot be)
-        Off,        // not this mod
-    }
-
     /// <summary>One-way roads: on which side lanes are added or dropped.</summary>
     public enum LaneSide
     {
@@ -47,7 +39,6 @@ namespace SmoothRoadLaneTransitions
         private bool m_IncludeLaneShifts = true;
         private bool m_ForbidUTurns = true;
         private bool m_ApplyToPreview = true;
-        private HighwayHandling m_Highways = HighwayHandling.Auto;
         private LaneSide m_OneWayLaneSide = LaneSide.Auto;
         private bool m_ReplaceByDrag;
         private bool m_RoadBuilderMirror = true;
@@ -154,38 +145,13 @@ namespace SmoothRoadLaneTransitions
             set => m_TaperOutsideReplaced = value;
         }
 
-        /// <summary>Read when a city loads (see RoadTaperSystem.ResolveHighwayOwnership).</summary>
-        public HighwayHandling Highways
-        {
-            get => m_Highways;
-            set => m_Highways = value;
-        }
-
-        public string HighwayStatus
-        {
-            get
-            {
-                bool ja = IsJapanese();
-                string who = RoadTaperSystem.OwnHighways ? (ja ? "この MOD" : "this mod") : (ja ? "この MOD ではない" : "not this mod");
-                string shlt = RoadTaperSystem.ShltPresent
-                    ? (ja ? "Smooth Highway Lane Transitions: あり" : "Smooth Highway Lane Transitions: installed")
-                    : (ja ? "Smooth Highway Lane Transitions: なし" : "Smooth Highway Lane Transitions: not installed");
-                if (RoadTaperSystem.OwnHighways && RoadTaperSystem.ShltPresent)
-                {
-                    // 1.19.0: SHLT 1.0.1 and later cannot be paused (see RoadTaperSystem.ResolveHighwayOwnership).
-                    return ja ? $"担当: この MOD（{shlt}。同じつなぎ目を両方が加工するおそれがあります）" : $"Tapered by this mod ({shlt}; both may reshape the same junctions)";
-                }
-                return ja ? $"担当: {who}（{shlt}）" : $"Tapered by {who} ({shlt})";
-            }
-        }
-
         public string AppliedSummary
         {
             get
             {
                 int lengths = RoadTaperSystem.Instance != null ? RoadTaperSystem.Instance.OverrideCount : 0;
                 return IsJapanese()
-                    ? $"{RoadTaperSystem.AppliedCount} か所（うちつなぎ目幅を個別に決めた所 {lengths}）"
+                    ? $"{RoadTaperSystem.AppliedCount} か所（うち接続区間の長さを個別に決めた所 {lengths}）"
                     : $"{RoadTaperSystem.AppliedCount} ({lengths} with their own length)";
             }
         }
@@ -221,7 +187,6 @@ namespace SmoothRoadLaneTransitions
             m_IncludeLaneShifts = true;
             m_ForbidUTurns = true;
             m_ApplyToPreview = true;
-            m_Highways = HighwayHandling.Auto;
             m_OneWayLaneSide = LaneSide.Auto;
             m_ReplaceByDrag = false;
             m_RoadBuilderMirror = true;
@@ -271,8 +236,6 @@ namespace SmoothRoadLaneTransitions
             nameof(Setting.ApplyToPreview),
             nameof(Setting.RoadBuilderMirror),
             nameof(Setting.ShowReplaceLength),
-            nameof(Setting.Highways),
-            nameof(Setting.HighwayStatus),
             nameof(Setting.AppliedSummary),
             nameof(Setting.DetailedLog),
             nameof(Setting.ResetSettings),
@@ -329,7 +292,7 @@ namespace SmoothRoadLaneTransitions
         {
         }
 
-        protected override string Title => "Replace Any Road Stretch";   // 1.19.2: was "Smooth Road Lane Transitions" (too close to Smooth Highway Lane Transitions)
+        protected override string Title => "Replace Any Road Stretch";   // 1.19.2: was "Smooth Road Lane Transitions" (too close to another mod's name)
 
         protected override (string Label, string Description) Text(string option)
         {
@@ -340,7 +303,7 @@ namespace SmoothRoadLaneTransitions
                 case nameof(Setting.TaperLength):
                     return ("Taper length (roads)", "Taper length where a road gains or loses lanes (10 to 300 m), however many lanes are added or dropped. Where the lanes only shift sideways, 0.4 to 2 times this length is used, depending on how far they shift. Short segments use the room they have; where the game's own transition is already longer, it is left as it is. Junctions given their own length with the road tool keep it.");
                 case nameof(Setting.HighwayTaperLength):
-                    return ("Taper length (highways)", "The same, for junctions between two highways.");
+                    return ("Taper length (highways)", "The same, for junctions between two highways. While a mod with the same function for highways is installed, those junctions are left to it; to have this mod taper them, disable that mod.");
                 case nameof(Setting.Placement):
                     return ("Where the taper goes", "Centered: half on each road. Inside the wider road: the narrower road keeps its full width up to the junction, so its sidewalks never cut into the buildings beside it; the wider road starts narrower instead, leaving a small gap to its buildings. Inside the narrower road: the opposite. In Replace mode, while the road tool's \"Taper outside the stretch replaced\" button is on, that button decides for the junctions you replace.");
                 case nameof(Setting.OneWayLaneSide):
@@ -357,10 +320,6 @@ namespace SmoothRoadLaneTransitions
                     return ("Show lengths when replacing", "In the road tool's Replace mode, show on the road how long the stretch to be replaced is (\"Replace length\", at its middle) and how long each taper in the preview turned out (\"Lane taper\", at each junction), in meters. The base game shows the length of a road being drawn, but not when replacing.");
                 case nameof(Setting.RoadBuilderMirror):
                     return ("Mirror placement for Road Builder roads", "Show the road tool's \"Placement\" row (place the road mirrored) for roads made with Road Builder, as for the game's own asymmetric roads. Road Builder does not mark its roads as mirrorable, so otherwise the row never appears for them and the road is always placed its own way. Mirroring a road gives the same result as drawing it in the opposite direction. If you change this during a game, select the road again.");
-                case nameof(Setting.Highways):
-                    return ("Junctions between two highways", "Automatic: this mod, unless Smooth Highway Lane Transitions is installed, which then keeps doing them. This mod: this mod does them (with preview and per-junction lengths). Smooth Highway Lane Transitions 1.0.1 and later cannot be paused by this mod, so with it installed both mods would reshape the same junctions: disable it before choosing this. Off: left alone. Takes effect when a city is loaded.");
-                case nameof(Setting.HighwayStatus):
-                    return ("Highways in this city", "Which mod tapers junctions between two highways in the city loaded now.");
                 case nameof(Setting.AppliedSummary):
                     return ("Junctions tapered", "Junctions tapered now, and how many of them have their own length set with the road tool. The breakdown of the last full scan, including why junctions were skipped, is in Logs/SmoothRoadLaneTransitions.log.");
                 case nameof(Setting.ResetSettings):
@@ -382,9 +341,6 @@ namespace SmoothRoadLaneTransitions
             yield return Name(TaperPlacement.Centered, "Centered");
             yield return Name(TaperPlacement.WiderRoad, "Inside the wider road");
             yield return Name(TaperPlacement.NarrowerRoad, "Inside the narrower road");
-            yield return Name(HighwayHandling.Auto, "Automatic");
-            yield return Name(HighwayHandling.ThisMod, "This mod");
-            yield return Name(HighwayHandling.Off, "Off");
             yield return Name(LaneSide.Auto, "Automatic (curb side)");
             yield return Name(LaneSide.Left, "Right-aligned (lanes change on the left)");
             yield return Name(LaneSide.Right, "Left-aligned (lanes change on the right)");
@@ -434,44 +390,40 @@ namespace SmoothRoadLaneTransitions
         {
         }
 
-        protected override string Title => "道路を好きな範囲で置換";
+        protected override string Title => "Replace Any Road Stretch";   // 1.20.7: the English name in Japanese too (the user)
 
         protected override (string Label, string Description) Text(string option)
         {
             switch (option)
             {
                 case nameof(Setting.Enabled):
-                    return ("有効", "2 本の道路がつながる所で車線の数が変わる場合に、間の短いつなぎ目を長く引き伸ばして、車道の端や車線の線が急に折れ曲がらず、少しずつ寄るようにします。横断歩道や信号のある所と、3 本以上の道路が集まる所は変えません。引き伸ばした形はセーブに保存しないので、オフにすると元の形に戻ります。");
+                    return ("有効", "2 本の道路がつながる所で車線の数が変わる場合に、間の短い接続部分を長く引き伸ばして（接続区間）、車道の端や車線の線が急に折れ曲がらず、少しずつ寄るようにします。横断歩道や信号のある所と、3 本以上の道路が集まる所は変えません。引き伸ばした形はセーブに保存しないので、オフにすると元の形に戻ります。");
                 case nameof(Setting.TaperLength):
-                    return ("つなぎ目幅（一般道）", "車線が増える・減る所のつなぎ目幅です（10〜300m）。増える・減る車線の数にかかわらず、この長さにします。車線が横にずれるだけの所は、ずれの大きさに応じてこの値の 0.4〜2 倍にします。道路が短いときは、取れる長さまでにします。本体の形がもっと長い所は、本体の形のままにします。道路ツールでつなぎ目幅を決めた所は、その値のままです。");
+                    return ("接続区間の長さ（一般道）", "車線が増える・減る所の接続区間の長さです（10〜300m）。増える・減る車線の数にかかわらず、この長さにします。車線が横にずれるだけの所は、ずれの大きさに応じてこの値の 0.4〜2 倍にします。道路が短いときは、取れる長さまでにします。本体の形がもっと長い所は、本体の形のままにします。道路ツールで接続区間の長さを決めた所は、その値のままです。");
                 case nameof(Setting.HighwayTaperLength):
-                    return ("つなぎ目幅（高速道路）", "高速道路どうしのつなぎ目について、上と同じように決めます。");
+                    return ("接続区間の長さ（高速道路）", "高速道路どうしの接続区間について、上と同じように決めます。高速道路で同じ機能を持つ MOD が入っているときは、高速道路どうしの接続区間はそちらに任せます。この MOD で作るには、その MOD を無効にしてください。");
                 case nameof(Setting.Placement):
-                    return ("つなぎ目幅を取る側", "中央: 両方の道路から半分ずつ取ります。広い道路の中で: 狭い道路はつなぎ目まで本来の幅のままなので、歩道が沿道の建物に食い込みません。代わりに広い道路の始まりが細くなり、建物との間に少しすき間ができます。狭い道路の中で: その逆です。置換モードで道路ツールの「置き換えた区間の外側につなぎ目幅を付ける」ボタンがオンのときは、置き換えるつなぎ目ではそちらが優先されます。");
+                    return ("接続区間を取る側", "中央: 両方の道路から半分ずつ取ります。広い道路の中で: 狭い道路は接続区間まで本来の幅のままなので、歩道が沿道の建物に食い込みません。代わりに広い道路の始まりが細くなり、建物との間に少しすき間ができます。狭い道路の中で: その逆です。置換モードで道路ツールの「置き換えた区間の外側に接続区間を作る」ボタンがオンのときは、置き換える所ではそちらが優先されます。");
                 case nameof(Setting.OneWayLaneSide):
-                    return ("一方通行で車線を足す・減らす側", "高速道路などの一方通行では、片側の車道の端をつなぎ目の前後でまっすぐに保ち、もう片側で車線を足す・減らします。自動: 路肩側（左側通行なら左、右側通行なら右）で足す・減らします。ただし反対側の端がすでにそろっていれば、そちらの端を保ちます。右揃え: 進行方向の右の端をまっすぐ保ち、左で足す・減らします。左揃え: その逆です。中揃え: 両側の端を均等に動かします。道路ツールで置き換えるつなぎ目には使いません。置き換えるときは本体と同じく、カーソルを置いた側へ新しい道路を横にずらし（スナップを入れていれば、中央か、片側の端がそろう位置）、置いた位置のままにします。");
+                    return ("一方通行で車線を足す・減らす側", "高速道路などの一方通行では、片側の車道の端を接続区間の前後でまっすぐに保ち、もう片側で車線を足す・減らします。自動: 路肩側（左側通行なら左、右側通行なら右）で足す・減らします。ただし反対側の端がすでにそろっていれば、そちらの端を保ちます。右揃え: 進行方向の右の端をまっすぐ保ち、左で足す・減らします。左揃え: その逆です。中揃え: 両側の端を均等に動かします。道路ツールで置き換える所には使いません。置き換えるときは本体と同じく、カーソルを置いた側へ新しい道路を横にずらし（スナップを入れていれば、中央か、片側の端がそろう位置）、置いた位置のままにします。");
                 case nameof(Setting.IncludeLaneShifts):
-                    return ("車線が横にずれるだけの所にも使う", "車線の数は同じでも、中央分離帯や駐車帯が始まる・終わる所などで車線が横に 0.5m 以上ずれる場合にも、つなぎ目を引き伸ばします。");
+                    return ("車線が横にずれるだけの所にも使う", "車線の数は同じでも、中央分離帯や駐車帯が始まる・終わる所などで車線が横に 0.5m 以上ずれる場合にも、接続区間を作ります。");
                 case nameof(Setting.ForbidUTurns):
-                    return ("つなぎ目での U ターンを禁止する", "種類の違う道路どうしのつなぎ目（その 2 本だけがつながる所）では、ゲームが各方向から反対方向へ折り返す U ターンの接続も作ります。道路の途中での U ターンになるため、この接続を取り除いてなくします（Traffic の車線接続にも表示されません）。Traffic の車線接続で手を加えた所では、Traffic が作る接続（手で引いた U ターンを含む）は残し、ゲームが作る U ターンだけを取り除きます。");
+                    return ("接続区間での U ターンを禁止する", "種類の違う道路どうしの境目（その 2 本だけがつながる所）では、ゲームが各方向から反対方向へ折り返す U ターンの接続も作ります。道路の途中での U ターンになるため、この接続を取り除いてなくします（Traffic の車線接続にも表示されません）。Traffic の車線接続で手を加えた所では、Traffic が作る接続（手で引いた U ターンを含む）は残し、ゲームが作る U ターンだけを取り除きます。");
                 case nameof(Setting.ApplyToPreview):
-                    return ("プレビューにも反映する", "道路を引く・置き換える・アップグレードするときのプレビューにもつなぎ目幅を反映して、出来上がりと同じ見た目にします。プレビューの表示がおかしいときはオフにしてください。出来上がった道路には、どちらでも反映されます。");
+                    return ("プレビューにも反映する", "道路を引く・置き換える・アップグレードするときのプレビューにも接続区間を反映して、出来上がりと同じ見た目にします。プレビューの表示がおかしいときはオフにしてください。出来上がった道路には、どちらでも反映されます。");
                 case nameof(Setting.DetailedLog):
-                    return ("詳しい記録を出す（不具合調査用）", "いつも起きていることも MOD の記録（ログ）に書きます。置換モードでドラッグ中の区間、つなぎ目幅や右折レーンをかけるたびの結果、取り除いた U ターンの接続、作り直しの予約、地形の描き直しと問題のなかった点検、つなぎ目ごとの状態の変化です。オフのときは、編集の手順と、問題とその対処だけを書きます。記録がすぐ大きくなるので、不具合を調べるときだけオンにしてください。");
+                    return ("詳しい記録を出す（不具合調査用）", "いつも起きていることも MOD の記録（ログ）に書きます。置換モードでドラッグ中の区間、接続区間や右折レーンをかけるたびの結果、取り除いた U ターンの接続、作り直しの予約、地形の描き直しと問題のなかった点検、接続区間ごとの状態の変化です。オフのときは、編集の手順と、問題とその対処だけを書きます。記録がすぐ大きくなるので、不具合を調べるときだけオンにしてください。");
                 case nameof(Setting.ShowReplaceLength):
-                    return ("置換するときに長さを表示する", "道路ツールの置換モードで、置き換える区間の長さ（「置換する長さ」、区間の真ん中）と、プレビューでのつなぎ目幅（「つなぎ目幅」、つなぎ目ごと）を、道路の上にメートルで表示します。ゲーム本体は、道路を引くときは長さを表示しますが、置き換えるときは表示しません。");
+                    return ("置換するときに長さを表示する", "道路ツールの置換モードで、置き換える区間の長さ（「置換する長さ」、区間の真ん中）と、プレビューでの接続区間の長さ（「接続区間の長さ」、接続区間ごと）を、道路の上にメートルで表示します。ゲーム本体は、道路を引くときは長さを表示しますが、置き換えるときは表示しません。");
                 case nameof(Setting.RoadBuilderMirror):
                     return ("Road Builder の道路にも「配置」（反転）を出す", "Road Builder で作った道路でも、道路ツールの「配置」の行（反転して置く）を表示します。ゲーム本体の左右非対称の道路と同じ扱いです。Road Builder は道路に「反転できる」という印を付けないため、そのままではこの行が出ず、常に元の向きで置かれます。反転すると、道路を逆方向に引いたのと同じ結果になります。ゲーム中に切り替えたときは、道路を選び直してください。");
-                case nameof(Setting.Highways):
-                    return ("高速道路どうしのつなぎ目", "自動: この MOD が担当します。ただし Smooth Highway Lane Transitions が入っていれば、そちらに任せます。この MOD: この MOD が担当します（プレビューと場所ごとのつなぎ目幅が使えます）。Smooth Highway Lane Transitions の 1.0.1 以降はこの MOD から止められないため、入れたままだと同じつなぎ目を 2 つの MOD が加工して形が崩れます。これを選ぶときは、Smooth Highway Lane Transitions を無効にしてください。オフ: 変えません。都市を読み込んだときに反映されます。");
-                case nameof(Setting.HighwayStatus):
-                    return ("この都市の高速道路", "いま読み込んでいる都市で、高速道路どうしのつなぎ目をどの MOD が担当しているかです。");
                 case nameof(Setting.AppliedSummary):
-                    return ("引き伸ばしているつなぎ目", "いま引き伸ばしているつなぎ目の数と、そのうち道路ツールでつなぎ目幅を決めた所の数です。最後に全体を調べたときの内訳（対象外にした理由ごとの数を含む）は Logs/SmoothRoadLaneTransitions.log にあります。");
+                    return ("作っている接続区間", "いま作っている接続区間の数と、そのうち道路ツールで接続区間の長さを決めた所の数です。最後に全体を調べたときの内訳（対象外にした理由ごとの数を含む）は Logs/SmoothRoadLaneTransitions.log にあります。");
                 case nameof(Setting.ResetSettings):
-                    return ("設定を既定に戻す", "上の設定をすべて既定値に戻します。道路ツールでつなぎ目ごとに決めた設定はそのままです。");
+                    return ("設定を既定に戻す", "上の設定をすべて既定値に戻します。道路ツールで接続区間ごとに決めた設定はそのままです。");
                 default:
-                    return ("この都市のつなぎ目ごとの設定をすべて消す", "いま読み込んでいる都市で、道路ツールでつなぎ目ごとに決めた設定（つなぎ目幅、右折・左折レーン、外側に付けるかどうか）をすべて消し、どのつなぎ目も上の設定に従うようにします。次にセーブしたときに都市に保存されます。");
+                    return ("この都市の接続区間ごとの設定をすべて消す", "いま読み込んでいる都市で、道路ツールで接続区間ごとに決めた設定（接続区間の長さ、右折・左折レーン、外側に付けるかどうか）をすべて消し、どの接続区間も上の設定に従うようにします。次にセーブしたときに都市に保存されます。");
             }
         }
 
@@ -479,7 +431,7 @@ namespace SmoothRoadLaneTransitions
         {
             return option == nameof(Setting.ResetSettings)
                 ? "すべての設定を既定値に戻しますか？"
-                : "この都市で、道路ツールでつなぎ目ごとに決めた設定をすべて消しますか？";
+                : "この都市で、道路ツールで接続区間ごとに決めた設定をすべて消しますか？";
         }
 
         protected override IEnumerable<KeyValuePair<string, string>> EnumNames()
@@ -487,9 +439,6 @@ namespace SmoothRoadLaneTransitions
             yield return Name(TaperPlacement.Centered, "中央");
             yield return Name(TaperPlacement.WiderRoad, "広い道路の中で");
             yield return Name(TaperPlacement.NarrowerRoad, "狭い道路の中で");
-            yield return Name(HighwayHandling.Auto, "自動");
-            yield return Name(HighwayHandling.ThisMod, "この MOD");
-            yield return Name(HighwayHandling.Off, "オフ");
             yield return Name(LaneSide.Auto, "自動（路肩側で足す・減らす）");
             yield return Name(LaneSide.Left, "右揃え（左で足す・減らす）");
             yield return Name(LaneSide.Right, "左揃え（右で足す・減らす）");
@@ -498,34 +447,34 @@ namespace SmoothRoadLaneTransitions
 
         protected override IEnumerable<KeyValuePair<string, string>> ToolTexts()
         {
-            yield return Tool("Title", "つなぎ目幅");
-            yield return Tool("TitleDefault", "つなぎ目幅（既定）");
+            yield return Tool("Title", "接続区間の長さ");
+            yield return Tool("TitleDefault", "接続区間の長さ");   // 1.20.4: no "（既定）", which pushed the buttons onto a second line
             yield return Tool("Off", "なし");
-            yield return Tool("Decrease", "置き換える所のつなぎ目幅を短くします。30m までは 5m 刻み、それより上は 10m 刻みです。増える・減る車線の数にかかわらず、この長さになります（道路が短くて取れないときだけ短くなります。本体の形がもっと長いときは本体の形のままにし、「つなぎ目幅（本体の形）」と表示します）。10m 未満は「なし」（引き伸ばさない）です。下のバーでは 10m 以上を 1m 刻みで決められ、左端は「なし」です。");
-            yield return Tool("Increase", "置き換える所のつなぎ目幅を長くします。30m までは 5m 刻み、それより上は 10m 刻みです。増える・減る車線の数にかかわらず、この長さになります（道路が短くて取れないときだけ短くなります。本体の形がもっと長いときは本体の形のままにし、「つなぎ目幅（本体の形）」と表示します）。下のバーでは 10m 以上を 1m 刻みで決められます。");
-            yield return Tool("Reset", "既定のつなぎ目幅に戻します。この状態で置き換えた所は、場所ごとのつなぎ目幅がなくなり、既定の値になります。この行は置換モードのときだけ表示します。ほかのモードで引いた道路は、いつも既定の値です。高速道路とそれ以外の道路は、それぞれの値を覚えています。");
+            yield return Tool("Decrease", "置き換える所の接続区間の長さを短くします。30m までは 5m 刻み、それより上は 10m 刻みです。増える・減る車線の数にかかわらず、この長さになります（道路が短くて取れないときだけ短くなります。本体の形がもっと長いときは本体の形のままにし、「接続区間の長さ（本体の形）」と表示します）。10m 未満は「なし」（引き伸ばさない）です。下のバーでは 10m 以上を 1m 刻みで決められ、左端は「なし」です。");
+            yield return Tool("Increase", "置き換える所の接続区間の長さを長くします。30m までは 5m 刻み、それより上は 10m 刻みです。増える・減る車線の数にかかわらず、この長さになります（道路が短くて取れないときだけ短くなります。本体の形がもっと長いときは本体の形のままにし、「接続区間の長さ（本体の形）」と表示します）。下のバーでは 10m 以上を 1m 刻みで決められます。");
+            yield return Tool("Reset", "既定の接続区間の長さに戻します。この状態で置き換えた所は、場所ごとの接続区間の長さがなくなり、既定の値になります。この行は置換モードのときだけ表示します。ほかのモードで引いた道路は、いつも既定の値です。高速道路とそれ以外の道路は、それぞれの値を覚えています。");
             yield return Tool("ReplaceTitle", "置換する長さ");
-            yield return Tool("ReplaceWhole", "全体");
-            yield return Tool("ReplaceDecrease", "短くします。30m までは 5m 刻み、それより上は 10m 刻みです。「全体」から押すと、ゲームの道路 1 本の上限の 200m から始まります。下のバーでは 10m 以上を 1m 刻みで決められます。");
-            yield return Tool("ReplaceIncrease", "長くします（30m までは 5m 刻み、それより上は 10m 刻み）。カーソルの位置から、この長さだけを置き換えます。向きはドラッグした方向で、クリックだけなら遠い方の端へ向かいます。ノード（交差点では停止線のあたり）から 8m 以内で始まるときは、そのノードから始めます。区間の端がノードでなければそこにノードを追加し、その間だけを置き換えます。プレビューに置き換えた後の形を表示します。200m の次は「全体」です。");
+            yield return Tool("ReplaceWhole", "ノード全体");
+            yield return Tool("ReplaceDecrease", "短くします。30m までは 5m 刻み、それより上は 10m 刻みです。「ノード全体」から押すと、ゲームの道路 1 本の上限の 200m から始まります。下のバーでは 10m 以上を 1m 刻みで決められます。");
+            yield return Tool("ReplaceIncrease", "長くします（30m までは 5m 刻み、それより上は 10m 刻み）。カーソルの位置から、この長さだけを置き換えます。向きはドラッグした方向で、クリックだけなら遠い方の端へ向かいます。ノード（交差点では停止線のあたり）から 8m 以内で始まるときは、そのノードから始めます。区間の端がノードでなければそこにノードを追加し、その間だけを置き換えます。プレビューに置き換えた後の形を表示します。200m の次は「ノード全体」です。");
             yield return Tool("ReplaceDrag", "ドラッグ");
             yield return Tool("ReplaceLengthLabel", "置換する長さ");
-            yield return Tool("TaperLengthLabel", "つなぎ目幅");
+            yield return Tool("TaperLengthLabel", "接続区間の長さ");
             yield return Tool("TaperInsideLabel", "外側に入りきらず内側に");
-            yield return Tool("TaperGameLabel", "つなぎ目幅（本体の形）");
-            yield return Tool("TaperOutsideTooltip", "置き換えた区間の外側につなぎ目幅を付けます。置き換えた道路は端から端まで本来の幅になり、つなぎ目幅はすべて隣の道路に付きます。隣の道路が短くて入りきらないときは、確定したときに、できる範囲でその先のノードを調整して場所を作ります。同じ種類の道路がまっすぐ続くだけのノードなら、本体と同じように取り除いて 2 本をまとめます。まとめられないときは、ノードを道路に沿って外側へずらします。オフのときは、オプションの「つなぎ目幅を取る側」に従います（既定は中央で、両側に半分ずつ）。つなぎ目ごとに記録します。右折レーンのつなぎ目では、右折レーンの決め方が優先されます。");
+            yield return Tool("TaperGameLabel", "接続区間の長さ（本体の形）");
+            yield return Tool("TaperOutsideTooltip", "置き換えた区間の外側に接続区間を作ります。置き換える道路は指定した道路の幅で端まで固定し、接続区間はすべて隣の道路の側に作ります。隣の道路が短くて入りきらないときは、確定したときに、できる範囲でその先のノードを調整して場所を作ります。同じ種類の道路がまっすぐ続くだけのノードなら、本体と同じように取り除いて 2 本をまとめます。まとめられないときは、ノードを道路に沿って外側へずらします。オフのときは、オプションの「接続区間を取る側」に従います（既定は中央で、両側に半分ずつ）。接続区間ごとに記録します。右折レーンの接続区間では、右折レーンの決め方が優先されます。");
             yield return Tool("ReplaceDragTooltip", "道路の上をドラッグして、押した所から離した所までを置き換えます（10m 以上）。ノードから 8m 以内の端はそのノードにそろえ、それ以外の端にはノードを追加します。ドラッグせずにクリックすると、道路 1 本をまるごと置き換えます。本体と同じく、離したときのカーソルが道路のどちら側にあるかで、新しい道路を横にずらします（スナップを入れていれば、中央か、その側の端がそろう位置）。オフのときは、左の長さでカーソルの位置から置き換えます。");
-            yield return Tool("ReplaceReset", "通常の置換（道路 1 本まるごと）に戻します。");
-            yield return Tool("UTurnTooltip", "U ターン禁止: 種類の違う道路どうしのつなぎ目で、ゲームが作る U ターンの接続を取り除きます（接続がなくなり、Traffic の車線接続にも表示されません）。都市のすべての該当するつなぎ目に効きます。オプション画面の「つなぎ目での U ターンを禁止する」と同じ設定です。");
+            yield return Tool("ReplaceReset", "既定値（ノード全体）に戻します。ノードからノードまでの道路 1 本をまるごと置き換えます。");
+            yield return Tool("UTurnTooltip", "U ターン禁止: 種類の違う道路どうしの境目で、ゲームが作る U ターンの接続を取り除きます（接続がなくなり、Traffic の車線接続にも表示されません）。都市のすべての該当する所に効きます。オプション画面の「接続区間での U ターンを禁止する」と同じ設定です。");
             yield return Tool("TurnLaneRight", "右折レーン");
             yield return Tool("TurnLaneLeft", "左折レーン");
-            yield return Tool("TurnLaneTooltip", "オンにすると、道路ツールで置き換える所で、両方向の道路の片方向だけ車線が増えるとき、その方向の歩道側の車道の端をまっすぐにそろえます。増えた車線は中央側にでき、手前の車線は直進車線につながります（本体は位置のそろった車線どうしをつなぎます）。つなぎ目幅は狭い道路の中に取るので、曲がる車線は全長にわたって本来の幅になります。つなぎ目ごとに保存されます。");
+            yield return Tool("TurnLaneTooltip", "オンにすると、道路ツールで置き換える所で、両方向の道路の片方向だけ車線が増えるとき、その方向の歩道側の車道の端をまっすぐにそろえます。増えた車線は中央側にでき、手前の車線は直進車線につながります（本体は位置のそろった車線どうしをつなぎます）。接続区間は狭い道路の中に取るので、曲がる車線は全長にわたって本来の幅になります。接続区間ごとに保存されます。");
             // 「車線のそろえ方」の行は 1.15.2 から隠している（ユーザーの判断、2026-12-16）。戻すときのために文言は残す。
             yield return Tool("LaneSideTitle", "車線のそろえ方");
             yield return Tool("LaneSideTitleOption", "車線のそろえ方（オプション: {0}）");
-            yield return Tool("LaneSideAlignLeft", "左揃え: 高速道路などの一方通行で車線が増える・減る所で、進行方向の左の車道の端をまっすぐ保ち、右側で車線を足す・減らします。つなぎ目ごとに保存されます。もう一度押すと選択を外し、本体と同じ動きになります。");
-            yield return Tool("LaneSideAlignCentre", "中揃え: 車線が増える・減る所で、両側の車道の端を均等に動かします。つなぎ目ごとに保存されます。もう一度押すと選択を外し、本体と同じ動きになります。");
-            yield return Tool("LaneSideAlignRight", "右揃え: 高速道路などの一方通行で車線が増える・減る所で、進行方向の右の車道の端をまっすぐ保ち、左側で車線を足す・減らします。つなぎ目ごとに保存されます。もう一度押すと選択を外し、本体と同じ動きになります。");
+            yield return Tool("LaneSideAlignLeft", "左揃え: 高速道路などの一方通行で車線が増える・減る所で、進行方向の左の車道の端をまっすぐ保ち、右側で車線を足す・減らします。接続区間ごとに保存されます。もう一度押すと選択を外し、本体と同じ動きになります。");
+            yield return Tool("LaneSideAlignCentre", "中揃え: 車線が増える・減る所で、両側の車道の端を均等に動かします。接続区間ごとに保存されます。もう一度押すと選択を外し、本体と同じ動きになります。");
+            yield return Tool("LaneSideAlignRight", "右揃え: 高速道路などの一方通行で車線が増える・減る所で、進行方向の右の車道の端をまっすぐ保ち、左側で車線を足す・減らします。接続区間ごとに保存されます。もう一度押すと選択を外し、本体と同じ動きになります。");
             yield return Tool("SideAuto", "自動");
             yield return Tool("SideLeft", "右揃え");
             yield return Tool("SideRight", "左揃え");
