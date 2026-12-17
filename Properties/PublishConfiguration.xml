@@ -8,7 +8,7 @@
 
 # English
 ## Public beta
-This mod is in public beta. Please back up your save before trying it, and report problems with the log file (see "Bug reports").
+This mod is in public beta. Please back up your save before trying it, and report any problems (see "Bug reports and requests").
 
 ## AI disclosure
 This mod was developed with the help of AI (Claude by Anthropic). The English texts, including this description and the English in-game texts, were written with AI.
@@ -51,8 +51,18 @@ A city saved with the mod loads without it. The road surfaces return to the base
 3. Remove the mod.
 Saving a city without the mod drops the per-junction settings.
 
-## Bug reports
-Please attach Logs/SmoothRoadLaneTransitions.log (in AppData/LocalLow/Colossal Order/Cities Skylines II; SmoothRoadLaneTransitions is the mod's internal name). For problems that are hard to reproduce, first turn on "Detailed log (troubleshooting)" in the options.
+## Bug reports and requests
+Bug reports, requests and questions are welcome on GitHub (a free GitHub account is needed; English or Japanese is fine):
+[https://github.com/nekonekoinu/ReplaceAnyRoadStretch/issues](https://github.com/nekonekoinu/ReplaceAnyRoadStretch/issues)
+
+To report a problem:
+1. If the problem is hard to reproduce, first turn on "Detailed log (troubleshooting)" in the options and make it happen again. If the game crashed, just start it again.
+2. In the options (Options > Replace Any Road Stretch), click "Report a problem". The mod makes a zip of the logs, shows it in File Explorer and opens the report form in your browser with the mod and game versions filled in.
+3. Describe what happened and how to make it happen, and attach the zip (and screenshots if you have them).
+
+The zip holds this mod's log of the last three game sessions (so after a crash and a restart, the session that crashed is included), the end of the game's logs, this mod's settings, the list of your code mods and your PC's specs (Windows version, processor, memory, graphics card). Your Windows user name, Steam ID, e-mail addresses and computer name are taken out. Nothing is sent automatically: the zip stays in ModsData/SmoothRoadLaneTransitions/Reports (in AppData/LocalLow/Colossal Order/Cities Skylines II) until you attach it.
+
+To send a request or a question, click "Send a request" in the options, or open the link above, click "New issue" and choose "Request".
 
 ## Source code
 The source code is available on GitHub under the MIT License (see the GitHub link on this page).
@@ -63,7 +73,7 @@ The lane taper is inspired by Smooth Highway Lane Transitions by DEKESKUI. This 
 # 日本語（Japanese）
 
 ## 公開β版です
-試す前にセーブのバックアップを取ってください。不具合はログを添えて報告してください（「不具合の報告」を参照）。
+試す前にセーブのバックアップを取ってください。不具合を見つけたら報告してください（「不具合の報告と要望」を参照）。
 
 ## AI の利用について
 この MOD は AI（Anthropic の Claude）の支援を受けて作成しました。英語の文章（この説明文と、ゲーム内の英語の表示）は AI で作成しています。
@@ -106,8 +116,18 @@ The lane taper is inspired by Smooth Highway Lane Transitions by DEKESKUI. This 
 3. MOD を外す。
 MOD なしで都市をセーブすると、接続区間ごとの設定は消えます。
 
-## 不具合の報告
-Logs/SmoothRoadLaneTransitions.log（AppData/LocalLow/Colossal Order/Cities Skylines II の中。SmoothRoadLaneTransitions はこの MOD の内部の名前です）を添えてください。再現しにくい不具合は、先にオプションの「詳しい記録を出す（不具合調査用）」をオンにしてください。
+## 不具合の報告と要望
+不具合の報告、要望、質問は GitHub で受け付けています（GitHub の無料アカウントが必要です。日本語で書いて大丈夫です）。
+[https://github.com/nekonekoinu/ReplaceAnyRoadStretch/issues](https://github.com/nekonekoinu/ReplaceAnyRoadStretch/issues)
+
+不具合を報告する手順:
+1. 再現しにくい不具合は、先にオプションの「詳しい記録を出す（不具合調査用）」をオンにして、もう一度起こしてください。ゲームが落ちたときは、起動し直すだけで大丈夫です。
+2. オプション（オプション > Replace Any Road Stretch）の「不具合を報告する」を押します。記録（ログ）をまとめた zip を作ってエクスプローラーで表示し、MOD とゲームの版を記入した報告ページをブラウザーで開きます。
+3. 何が起きたか、どうすると起きるかを書き、zip（あれば画面写真も）を添付します。
+
+zip には、この MOD の直近 3 回の起動の記録（落ちた後に起動し直しても、落ちたときの記録が入ります）、ゲームの記録の終わりの部分、この MOD の設定、コード MOD の一覧、PC の構成（Windows の版、CPU、メモリー、グラフィックカード）が入ります。Windows のユーザー名、Steam ID、メールアドレス、コンピューター名は取り除きます。自動では何も送らず、zip は添付するまで ModsData/SmoothRoadLaneTransitions/Reports（AppData/LocalLow/Colossal Order/Cities Skylines II の中）に残ります。
+
+要望や質問を送るには、オプションの「要望を送る」を押すか、上のリンクを開いて「New issue」から「Request / 要望」を選んでください。
 
 ## ソースコード
 ソースコードは MIT ライセンスで GitHub に公開しています（このページの GitHub のリンクを参照）。
@@ -125,11 +145,14 @@ Logs/SmoothRoadLaneTransitions.log（AppData/LocalLow/Colossal Order/Cities Skyl
 	<Screenshot Value="Properties/ToolOptions_en.jpg" />
 	<Screenshot Value="Properties/ToolOptions_ja.jpg" />
 	<Tag Value="Code Mod" />
-	<ModVersion Value="1.20.7-beta" />
+	<ModVersion Value="1.21.0-beta" />
 	<GameVersion Value="1.7.*" />
 	<!--The descriptions' "Source code" section points to this link-->
 	<ExternalLink Type="github" Url="https://github.com/nekonekoinu/ReplaceAnyRoadStretch" />
 	<ChangeLog>
-First public beta.
+* New buttons in the options: "Report a problem" (makes a zip of the logs for a bug report and opens the report form on GitHub; nothing is sent automatically) and "Send a request".
+* This mod's log is now also kept for the last three game sessions, so the log of a session that crashed can be reported after a restart.
+* オプションに「不具合を報告する」（報告用に記録をまとめた zip を作り、GitHub の報告ページを開く。自動では何も送りません）と「要望を送る」のボタンを追加しました。
+* この MOD の記録を直近 3 回の起動の分だけ残すようにしました。落ちた後に起動し直しても、落ちたときの記録を報告できます。
 	</ChangeLog>
 </Publish>

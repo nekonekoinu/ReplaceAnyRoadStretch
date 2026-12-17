@@ -26,6 +26,19 @@ The tapered shapes are not stored in the save; only the per-junction settings ar
 
 A city saved with the mod loads without it. Road surfaces return to the base game's shape at once, but lanes and lane markings are stored in the save and keep the tapered course until those roads are rebuilt. To remove the mod cleanly: turn off "Enabled" in the options (the roads are rebuilt in the base game's shape, lanes and markings included), save the city, then remove the mod. Saving a city without the mod drops the per-junction settings.
 
+## Bug reports and requests
+
+Bug reports, requests and questions are welcome in [Issues](https://github.com/nekonekoinu/ReplaceAnyRoadStretch/issues) (English or Japanese).
+
+To report a problem:
+1. If the problem is hard to reproduce, first turn on "Detailed log (troubleshooting)" in the options and make it happen again. If the game crashed, just start it again.
+2. In the options (Options > Replace Any Road Stretch), click "Report a problem". The mod makes a zip of the logs, shows it in File Explorer and opens the bug report form with the mod and game versions filled in.
+3. Describe what happened and how to make it happen, and attach the zip (and screenshots if you have them).
+
+The zip holds this mod's log of the last three game sessions (so after a crash and a restart, the session that crashed is included), the end of the game's logs, this mod's settings, the list of your code mods and your PC's specs (Windows version, processor, memory, graphics card). Your Windows user name, Steam ID, e-mail addresses and computer name are taken out. Nothing is sent automatically: the zip stays in `ModsData/SmoothRoadLaneTransitions/Reports` (in `AppData/LocalLow/Colossal Order/Cities Skylines II`) until you attach it.
+
+To send a request or a question, click "Send a request" in the options, or choose "Request" under [New issue](https://github.com/nekonekoinu/ReplaceAnyRoadStretch/issues/new/choose).
+
 ## Building
 
 Requirements: Cities: Skylines II and the .NET SDK (8 or later; the project targets netstandard2.1). The project references the game's own assemblies; it does not use the official modding toolchain or Burst.
@@ -55,6 +68,8 @@ dotnet build -c Release
 | `RoadBuilderMirrorSystem.cs` | Mirror placement for Road Builder roads. |
 | `Setting.cs` | Options and all texts (English and Japanese). |
 | `JunctionProbeSystem.cs` | Diagnostics for the detailed log. |
+| `ModLog.cs`, `BugReport.cs` | The mod's log (also kept in ModsData for the last three sessions) and the options' "Report a problem" and "Send a request" buttons. |
+| `.github/ISSUE_TEMPLATE/` | The bug report and request forms on GitHub. |
 | `Properties/` | Paradox Mods publishing configuration and thumbnail. |
 
 ## License
@@ -92,6 +107,19 @@ Cities: Skylines II のコード MOD です。道路ツールの置換モード�
 ### MOD を外すとき
 
 この MOD を使って保存した都市は、MOD を外しても読み込めます。道路の面はすぐ本体の形に戻りますが、車線と白線はセーブに保存されているため、その道路が作り直されるまで接続区間の形のまま残ります。きれいに外すには、オプションの「有効」をオフにして（車線と白線も含めて、道路が本体の形に作り直されます）、都市をセーブしてから MOD を外してください。MOD なしで都市をセーブすると、接続区間ごとの設定は消えます。
+
+### 不具合の報告と要望
+
+不具合の報告、要望、質問は [Issues](https://github.com/nekonekoinu/ReplaceAnyRoadStretch/issues) で受け付けています（日本語で書いて大丈夫です）。
+
+不具合を報告する手順:
+1. 再現しにくい不具合は、先にオプションの「詳しい記録を出す（不具合調査用）」をオンにして、もう一度起こしてください。ゲームが落ちたときは、起動し直すだけで大丈夫です。
+2. オプション（オプション > Replace Any Road Stretch）の「不具合を報告する」を押します。記録（ログ）をまとめた zip を作ってエクスプローラーで表示し、MOD とゲームの版を記入した報告ページを開きます。
+3. 何が起きたか、どうすると起きるかを書き、zip（あれば画面写真も）を添付します。
+
+zip には、この MOD の直近 3 回の起動の記録（落ちた後に起動し直しても、落ちたときの記録が入ります）、ゲームの記録の終わりの部分、この MOD の設定、コード MOD の一覧、PC の構成（Windows の版、CPU、メモリー、グラフィックカード）が入ります。Windows のユーザー名、Steam ID、メールアドレス、コンピューター名は取り除きます。自動では何も送らず、zip は添付するまで `ModsData/SmoothRoadLaneTransitions/Reports`（`AppData/LocalLow/Colossal Order/Cities Skylines II` の中）に残ります。
+
+要望や質問を送るには、オプションの「要望を送る」を押すか、[New issue](https://github.com/nekonekoinu/ReplaceAnyRoadStretch/issues/new/choose) から「Request / 要望」を選んでください。
 
 ### ビルド
 

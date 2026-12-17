@@ -13,9 +13,13 @@ namespace SmoothRoadLaneTransitions
     /// </summary>
     public class Mod : IMod
     {
-        public const string Version = "1.20.7";
+        public const string Version = "1.21.0";
 
-        public static readonly ILog Log = LogManager.GetLogger(nameof(SmoothRoadLaneTransitions)).SetShowsErrorsInUI(false);
+        /// <summary>The game's log, and a copy in ModsData kept for three sessions for the problem report (ModLog, 1.21.0).</summary>
+        public static readonly ModLog Log = new ModLog(LogManager.GetLogger(nameof(SmoothRoadLaneTransitions)).SetShowsErrorsInUI(false));
+
+        /// <summary>This mod as the game loaded it (BugReport tells a local build from the Paradox Mods one).</summary>
+        public static Mod Instance { get; private set; }
 
         /// <summary>Logged only with the option "Detailed log" on (1.13.22): what happens all the time.</summary>
         public static bool Detailed => Setting != null && Setting.DetailedLog;
@@ -32,6 +36,7 @@ namespace SmoothRoadLaneTransitions
 
         public void OnLoad(UpdateSystem updateSystem)
         {
+            Instance = this;
             Log.Info($"OnLoad v{Version}");
 
             Setting = new Setting(this);
@@ -89,6 +94,8 @@ namespace SmoothRoadLaneTransitions
                 Setting.UnregisterInOptionsUI();
                 Setting = null;
             }
+            Log.Close();
+            Instance = null;
         }
     }
 }

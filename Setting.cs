@@ -178,6 +178,28 @@ namespace SmoothRoadLaneTransitions
             }
         }
 
+        /// <summary>A zip of the logs for a bug report, shown in File Explorer, and the GitHub report form (BugReport, 1.21.0).</summary>
+        [SettingsUIButton]
+        [SettingsUIConfirmation]
+        public bool ReportProblem
+        {
+            set
+            {
+                BugReport.ReportProblem();
+            }
+        }
+
+        /// <summary>The GitHub request form (1.21.0).</summary>
+        [SettingsUIButton]
+        [SettingsUIConfirmation]
+        public bool SendRequest
+        {
+            set
+            {
+                BugReport.SendRequest();
+            }
+        }
+
         public override void SetDefaults()
         {
             m_Enabled = true;
@@ -240,6 +262,17 @@ namespace SmoothRoadLaneTransitions
             nameof(Setting.DetailedLog),
             nameof(Setting.ResetSettings),
             nameof(Setting.ClearJunctionLengths),
+            nameof(Setting.ReportProblem),
+            nameof(Setting.SendRequest),
+        };
+
+        /// <summary>The buttons that ask before they act.</summary>
+        private static readonly string[] s_Confirmed =
+        {
+            nameof(Setting.ResetSettings),
+            nameof(Setting.ClearJunctionLengths),
+            nameof(Setting.ReportProblem),
+            nameof(Setting.SendRequest),
         };
 
         public IEnumerable<KeyValuePair<string, string>> ReadEntries(IList<IDictionaryEntryError> errors, Dictionary<string, int> indexCounts)
@@ -254,7 +287,7 @@ namespace SmoothRoadLaneTransitions
                 entries[m_Setting.GetOptionLabelLocaleID(option)] = label;
                 entries[m_Setting.GetOptionDescLocaleID(option)] = description;
             }
-            foreach (string option in new[] { nameof(Setting.ResetSettings), nameof(Setting.ClearJunctionLengths) })
+            foreach (string option in s_Confirmed)
             {
                 entries[m_Setting.GetOptionWarningLocaleID(option)] = Warning(option);
             }
@@ -324,6 +357,10 @@ namespace SmoothRoadLaneTransitions
                     return ("Junctions tapered", "Junctions tapered now, and how many of them have their own length set with the road tool. The breakdown of the last full scan, including why junctions were skipped, is in Logs/SmoothRoadLaneTransitions.log.");
                 case nameof(Setting.ResetSettings):
                     return ("Reset settings", "Set every option above back to its default. Settings made for individual junctions with the road tool are kept.");
+                case nameof(Setting.ReportProblem):
+                    return ("Report a problem", "Makes a zip of the logs for a bug report and opens the report form on GitHub in your browser, with the mod and game versions filled in (a free GitHub account is needed). The zip holds this mod's log of this game session and the two before it, the end of the game's logs (Player.log, Player-prev.log and Modding.log), this mod's settings, the list of your code mods and your PC's specs (Windows version, processor, memory, graphics card). Your Windows user name, Steam ID, e-mail addresses and computer name are taken out. The zip is saved in ModsData/SmoothRoadLaneTransitions/Reports and shown in File Explorer; nothing is sent automatically, so you can check it before you attach it. If the game crashed, start it again and click this: the log of the session that crashed is included. For problems that are hard to reproduce, first turn on \"Detailed log (troubleshooting)\" and make the problem happen again.");
+                case nameof(Setting.SendRequest):
+                    return ("Send a request", "Opens the request form on GitHub in your browser (a free GitHub account is needed). Ideas, requests and questions are welcome.");
                 default:
                     return ("Clear per-junction settings in this city", "Remove everything set for individual junctions with the road tool in the city loaded now (taper lengths, turn lanes and taper placement), so that every junction follows the options above. Stored in the city the next time you save.");
             }
@@ -331,9 +368,17 @@ namespace SmoothRoadLaneTransitions
 
         protected override string Warning(string option)
         {
-            return option == nameof(Setting.ResetSettings)
-                ? "Set every option back to its default?"
-                : "Remove every per-junction setting made with the road tool in this city?";
+            switch (option)
+            {
+                case nameof(Setting.ResetSettings):
+                    return "Set every option back to its default?";
+                case nameof(Setting.ReportProblem):
+                    return "Make a zip of the logs for a bug report and open the report form on GitHub in your browser? Nothing is sent automatically.";
+                case nameof(Setting.SendRequest):
+                    return "Open the request form on GitHub in your browser?";
+                default:
+                    return "Remove every per-junction setting made with the road tool in this city?";
+            }
         }
 
         protected override IEnumerable<KeyValuePair<string, string>> EnumNames()
@@ -422,6 +467,10 @@ namespace SmoothRoadLaneTransitions
                     return ("作っている接続区間", "いま作っている接続区間の数と、そのうち道路ツールで接続区間の長さを決めた所の数です。最後に全体を調べたときの内訳（対象外にした理由ごとの数を含む）は Logs/SmoothRoadLaneTransitions.log にあります。");
                 case nameof(Setting.ResetSettings):
                     return ("設定を既定に戻す", "上の設定をすべて既定値に戻します。道路ツールで接続区間ごとに決めた設定はそのままです。");
+                case nameof(Setting.ReportProblem):
+                    return ("不具合を報告する", "不具合の報告用に記録（ログ）をまとめた zip を作り、ブラウザーで GitHub の報告ページを開きます。MOD とゲームの版は記入済みになります（GitHub の無料アカウントが必要です）。zip には、この MOD の記録（今回と、その前の 2 回の起動の分）、ゲームの記録の終わりの部分（Player.log、Player-prev.log、Modding.log）、この MOD の設定、コード MOD の一覧、PC の構成（Windows の版、CPU、メモリー、グラフィックカード）が入ります。Windows のユーザー名、Steam ID、メールアドレス、コンピューター名は取り除きます。zip は ModsData/SmoothRoadLaneTransitions/Reports に保存してエクスプローラーで表示します。自動では何も送らないので、中身を確かめてから報告に添付してください。ゲームが落ちたときは、起動し直してからこのボタンを押すと、落ちたときの記録も入ります。再現しにくい不具合は、先に「詳しい記録を出す（不具合調査用）」をオンにして、もう一度起こしてから押してください。");
+                case nameof(Setting.SendRequest):
+                    return ("要望を送る", "ブラウザーで GitHub の要望のページを開きます（GitHub の無料アカウントが必要です）。アイデアや要望、質問を日本語で書いて大丈夫です。");
                 default:
                     return ("この都市の接続区間ごとの設定をすべて消す", "いま読み込んでいる都市で、道路ツールで接続区間ごとに決めた設定（接続区間の長さ、右折・左折レーン、外側に付けるかどうか）をすべて消し、どの接続区間も上の設定に従うようにします。次にセーブしたときに都市に保存されます。");
             }
@@ -429,9 +478,17 @@ namespace SmoothRoadLaneTransitions
 
         protected override string Warning(string option)
         {
-            return option == nameof(Setting.ResetSettings)
-                ? "すべての設定を既定値に戻しますか？"
-                : "この都市で、道路ツールで接続区間ごとに決めた設定をすべて消しますか？";
+            switch (option)
+            {
+                case nameof(Setting.ResetSettings):
+                    return "すべての設定を既定値に戻しますか？";
+                case nameof(Setting.ReportProblem):
+                    return "不具合の報告用に記録をまとめた zip を作り、ブラウザーで GitHub の報告ページを開きますか？自動では何も送りません。";
+                case nameof(Setting.SendRequest):
+                    return "ブラウザーで GitHub の要望のページを開きますか？";
+                default:
+                    return "この都市で、道路ツールで接続区間ごとに決めた設定をすべて消しますか？";
+            }
         }
 
         protected override IEnumerable<KeyValuePair<string, string>> EnumNames()
