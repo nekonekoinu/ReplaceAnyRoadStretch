@@ -99,8 +99,16 @@ namespace SmoothRoadLaneTransitions
         /// <summary>This mod tapers highway-to-highway junctions in the city loaded now (fixed when a city loads).</summary>
         public static bool OwnHighways { get; private set; } = true;
 
-        /// <summary>Value of the road tool row (ToolDefault, ToolOff or metres).</summary>
-        public static int ToolValue { get; private set; } = ToolDefault;
+        // 1.20.1 (the user, 2026-12-17: 15 m chosen for a road was still 15 m with a highway selected): the row keeps
+        // one value for highways and one for other roads, and shows the one of the road type the road tool places.
+        private static int s_RoadToolValue = ToolDefault;
+        private static int s_HighwayToolValue = ToolDefault;
+
+        /// <summary>The road tool places a highway (RoadFlags.UseHighwayRules): the row shows the highways' value.</summary>
+        public static bool ToolHighway { get; private set; }
+
+        /// <summary>Value of the road tool row (ToolDefault, ToolOff or metres), for the road type the road tool places.</summary>
+        public static int ToolValue => ToolHighway ? s_HighwayToolValue : s_RoadToolValue;
 
         public static void SetToolValue(int value)
         {
@@ -110,7 +118,24 @@ namespace SmoothRoadLaneTransitions
             }
             if (ToolValue != value)
             {
-                ToolValue = value;
+                if (ToolHighway)
+                {
+                    s_HighwayToolValue = value;
+                }
+                else
+                {
+                    s_RoadToolValue = value;
+                }
+                s_PreviewDirty = true;
+            }
+        }
+
+        /// <summary>The road type the road tool places now (see ToolValue).</summary>
+        public static void SetToolHighway(bool highway)
+        {
+            if (ToolHighway != highway)
+            {
+                ToolHighway = highway;
                 s_PreviewDirty = true;
             }
         }
@@ -1036,6 +1061,7 @@ namespace SmoothRoadLaneTransitions
             public float Length;
             public float Inside;   // the part inside the stretch replaced, where the road outside had no room (1.17.0)
             public float Asked;    // the length asked for (1.18.3: the preview's taper may be shorter, both roads having run out of room)
+            public bool GameShape; // 1.20.2: the game's own transition, already longer than asked for, left as it is (shown all the same)
             public float3 EndA1;
             public float3 EndA2;
             public float3 EndB1;
@@ -1162,7 +1188,8 @@ namespace SmoothRoadLaneTransitions
             m_StretchOfEdge.Clear();
             m_KerbLinks.Clear();
             AppliedCount = 0;
-            ToolValue = ToolDefault;
+            s_RoadToolValue = ToolDefault;
+            s_HighwayToolValue = ToolDefault;
             ToolTurnLane = false;
             ToolLaneSide = ToolSideOption;
             m_Rebuild = true;
@@ -1388,7 +1415,12 @@ namespace SmoothRoadLaneTransitions
             // The road tool's junction length and turn lane apply only in its replace mode, where their rows are
             // shown (1.12.0). Roads built in the other modes get the defaults; junctions they rebuild keep what
             // was stored for them.
-            m_RoadToolActive = IsRoadToolActive(out _) && m_NetTool.actualMode == NetToolSystem.Mode.Replace;
+            bool roadTool = IsRoadToolActive(out bool highwayTool);
+            if (roadTool)
+            {
+                SetToolHighway(highwayTool);
+            }
+            m_RoadToolActive = roadTool && m_NetTool.actualMode == NetToolSystem.Mode.Replace;
             bool snapOff = m_RoadToolActive && IsSnapOff();
             if (snapOff != m_ReplaceSnapOff && m_RoadToolActive)
             {
@@ -2473,7 +2505,9 @@ namespace SmoothRoadLaneTransitions
                 m_PreviewTried.Clear();
             }
             m_PreviewTried[node] = PreviewSignature(e0, e1);
-            string status = m_PreviewTapers.TryGetValue(node, out PreviewTaper taper)
+            string status = m_PreviewTapers.TryGetValue(node, out PreviewTaper taper) && taper.GameShape
+                ? $"left as the game shapes it ({taper.Length:F0} m, {taper.Asked:F0} m wanted)"
+                : m_PreviewTapers.ContainsKey(node)
                 ? $"tapered {taper.Length:F0} m{(taper.Inside > 0f ? $" ({taper.Inside:F0} m inside the stretch)" : string.Empty)}"
                 : $"not tapered ({m_DiagStage ?? "left before the taper"})";
             status += m_DiagExtend ?? string.Empty;
@@ -2627,14 +2661,17 @@ namespace SmoothRoadLaneTransitions
                 baseLength = setting != null ? setting.TaperLength : Setting.DefaultTaperLength;
             }
 
+            // 1.20.0 (the user, 2026-12-17: "15 m set, 20 m shown"): the length set is the taper's length, however many
+            // lanes are added or dropped (until 1.19.2 each lane past the first added a third of it). Where the lanes
+            // only shift sideways, the default still follows how far they shift; a junction's own length is used as it is.
             float length;
             if (laneChange > 0)
             {
-                length = baseLength * (1f + (laneChange - 1) / 3f);
+                length = baseLength;
             }
             else if (setting != null && setting.IncludeLaneShifts && shift >= 0.5f)
             {
-                length = baseLength * math.clamp(shift / 3.5f, 0.4f, 2f);
+                length = junctionValue > 0 ? baseLength : baseLength * math.clamp(shift / 3.5f, 0.4f, 2f);
             }
             else
             {
@@ -2909,6 +2946,24 @@ namespace SmoothRoadLaneTransitions
             }
             if (result != TaperGeometry.Result.Applied)
             {
+                if (preview && result == TaperGeometry.Result.AlreadyLong)
+                {
+                    // 1.20.2 (2026-12-17: a stretch dragged near the road's edge showed no taper marks): the stretch moved
+                    // to the cursor's side makes the game's own transition longer than asked for, which is left as it is.
+                    // It is shown all the same, between the two mouths (TaperGeometry.Apply has not touched the shapes).
+                    var gameTaper = new PreviewTaper
+                    {
+                        Node = node,
+                        Asked = length,
+                        GameShape = true,
+                        EndA1 = roadA.m_Left.a,
+                        EndA2 = roadA.m_Right.a,
+                        EndB1 = roadB.m_Left.a,
+                        EndB2 = roadB.m_Right.a,
+                    };
+                    gameTaper.Length = math.distance(((gameTaper.EndA1 + gameTaper.EndA2) * 0.5f).xz, ((gameTaper.EndB1 + gameTaper.EndB2) * 0.5f).xz);
+                    m_PreviewTapers[node] = gameTaper;
+                }
                 m_DiagStage = $"{result}, {length:F0} m wanted";
                 Count(rebuild, result.ToString());
                 return;

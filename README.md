@@ -13,7 +13,7 @@ This mod was developed with the help of AI (Claude by Anthropic). The English te
 ## Features
 
 - **Partial replace** in the road tool's Replace mode: a set length from the cursor (10 to 200 m), or the stretch you drag (also across several segments). Nodes are added at the ends, and the game's own replace is applied to the stretch, so costs and upgrades work as usual. The preview shows the result.
-- **Lane tapers** on ordinary roads and highways, also in the tool preview and for roads built in the other modes. Default length for a one-lane change: 15 m on roads, 100 m on highways (options).
+- **Lane tapers** on ordinary roads and highways, also in the tool preview and for roads built in the other modes. Default length: 15 m on roads, 100 m on highways, however many lanes are added or dropped (options).
 - **Per-junction taper length** from the road tool in Replace mode (10 to 300 m, or none), saved with the city.
 - **Taper outside the stretch replaced**: the replaced road keeps its full width and the taper goes into the neighboring road. If that road is too short, room is made on confirming: the next node is removed where the road simply runs on, or moved along the road.
 - **Turn lanes**: where a two-way road gains a lane in one direction, the curb side stays straight and the new lane opens on the center side.
@@ -76,7 +76,7 @@ Cities: Skylines II のコード MOD です。道路ツールの置換モード�
 ### できること
 
 - 置換モードでの部分置換: カーソルから決めた長さ（10〜200m）か、ドラッグした区間（複数の道路にまたがってもかまいません）だけを置き換えます。両端にノードを追加し、その区間に本体の置換をかけるので、費用やアップグレードは本体と同じように扱われます。プレビューに置き換えた後の形を表示します。
-- 一般道と高速道路のつなぎ目幅（ツールのプレビューと、置換以外のモードで引いた道路にも反映）。1 車線の差あたりの既定は、一般道 15m、高速道路 100m（オプション）。
+- 一般道と高速道路のつなぎ目幅（ツールのプレビューと、置換以外のモードで引いた道路にも反映）。既定の長さは、増える・減る車線の数にかかわらず、一般道 15m、高速道路 100m（オプション）。
 - 置換モードの道路ツールで、つなぎ目ごとの長さ（10〜300m、または、なし）。都市に保存されます。
 - 置き換えた区間の外側につなぎ目幅を付ける: 置き換えた道路は本来の幅のまま、つなぎ目幅は隣の道路に付けます。隣の道路が短いときは、確定時に先のノードを取り除くか、道路に沿ってずらして場所を作ります。
 - 右折レーン: 両方向の道路で片方向だけ車線が増えるとき、歩道側の端をまっすぐにそろえ、増えた車線を中央側に作ります（右側通行では左折レーン）。

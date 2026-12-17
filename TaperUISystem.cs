@@ -76,6 +76,10 @@ namespace SmoothRoadLaneTransitions
             Setting setting = Mod.Setting;
             bool enabled = setting == null || setting.Enabled;
             bool active = m_TaperSystem.IsRoadToolActive(out bool highway);
+            if (active)
+            {
+                RoadTaperSystem.SetToolHighway(highway);   // 1.20.1: the row shows the value of this road type
+            }
             bool replacing = active && m_PartialReplace.IsReplaceMode();
             // The junction length and turn lane rows only matter when replacing (1.12.0, at the user's request):
             // roads built in the other modes get the option defaults (RoadTaperSystem.m_RoadToolActive).

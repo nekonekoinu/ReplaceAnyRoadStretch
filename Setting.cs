@@ -338,7 +338,7 @@ namespace SmoothRoadLaneTransitions
                 case nameof(Setting.Enabled):
                     return ("Enabled", "Where two road segments meet and the number of lanes changes, the short node between them is stretched into a gradual taper, so the road edges and lane markings shift smoothly instead of jumping. Nodes with crosswalks or traffic lights, and nodes joining three or more segments, are left alone. The tapered shapes are not stored in the save: turning this off restores the original shapes.");
                 case nameof(Setting.TaperLength):
-                    return ("Taper length (roads)", "Taper length where a road gains or loses one lane in one direction (10 to 300 m). Each additional lane adds a third of this length. Where the lanes only shift sideways, 0.4 to 2 times this length is used, depending on how far they shift. Short segments use the room they have. Junctions given their own length with the road tool keep it.");
+                    return ("Taper length (roads)", "Taper length where a road gains or loses lanes (10 to 300 m), however many lanes are added or dropped. Where the lanes only shift sideways, 0.4 to 2 times this length is used, depending on how far they shift. Short segments use the room they have; where the game's own transition is already longer, it is left as it is. Junctions given their own length with the road tool keep it.");
                 case nameof(Setting.HighwayTaperLength):
                     return ("Taper length (highways)", "The same, for junctions between two highways.");
                 case nameof(Setting.Placement):
@@ -396,9 +396,9 @@ namespace SmoothRoadLaneTransitions
             yield return Tool("Title", "Lane taper");
             yield return Tool("TitleDefault", "Lane taper (default)");
             yield return Tool("Off", "None");
-            yield return Tool("Decrease", "Shorter taper for the junctions you replace: 5 m steps up to 30 m, 10 m steps above. Below 10 m there is no taper. The slider below sets any length from 10 m in 1 m steps; at its left end there is no taper.");
-            yield return Tool("Increase", "Longer taper for the junctions you replace: 5 m steps up to 30 m, 10 m steps above. The slider below sets any length from 10 m in 1 m steps.");
-            yield return Tool("Reset", "Back to the default length: junctions you replace then have no length of their own and use the default. This row appears only in Replace mode; roads built in the other modes always use the default.");
+            yield return Tool("Decrease", "Shorter taper for the junctions you replace: 5 m steps up to 30 m, 10 m steps above. The taper is this long however many lanes are added or dropped (shorter only where the roads have no room; where the game's own transition is already longer, it is kept and shown as \"Lane taper (game's shape)\"). Below 10 m there is no taper. The slider below sets any length from 10 m in 1 m steps; at its left end there is no taper.");
+            yield return Tool("Increase", "Longer taper for the junctions you replace: 5 m steps up to 30 m, 10 m steps above. The taper is this long however many lanes are added or dropped (shorter only where the roads have no room; where the game's own transition is already longer, it is kept and shown as \"Lane taper (game's shape)\"). The slider below sets any length from 10 m in 1 m steps.");
+            yield return Tool("Reset", "Back to the default length: junctions you replace then have no length of their own and use the default. This row appears only in Replace mode; roads built in the other modes always use the default. Highways and other roads each keep their own value here.");
             yield return Tool("ReplaceTitle", "Replace length");
             yield return Tool("ReplaceWhole", "Whole");
             yield return Tool("ReplaceDecrease", "Shorter: 5 m steps up to 30 m, 10 m steps above. From \"Whole\", it starts at 200 m, the longest segment the game builds. The slider below sets any length from 10 m in 1 m steps.");
@@ -407,6 +407,7 @@ namespace SmoothRoadLaneTransitions
             yield return Tool("ReplaceLengthLabel", "Replace length");
             yield return Tool("TaperLengthLabel", "Lane taper");
             yield return Tool("TaperInsideLabel", "Inside (no room outside)");
+            yield return Tool("TaperGameLabel", "Lane taper (game's shape)");
             yield return Tool("TaperOutsideTooltip", "Taper outside the stretch replaced: the road you replace keeps its full width from end to end, and the whole taper goes into the road next to it. If that road is too short, the mod makes room when you confirm, where it can: it removes the next node if that node only joins two segments of the same type running straight on (as the game itself does), or else moves the node farther along the road. Off: as the option \"Where the taper goes\" says (centered by default: half on each side). Stored for each junction; at a turn-lane junction, the turn-lane setting decides.");
             yield return Tool("ReplaceDragTooltip", "Choose the stretch by dragging along a road, from where you press to where you release (10 m or more). An end within 8 m of a node snaps to that node; a node is added at any other end. A click without dragging replaces the whole segment. As in the base game, the new road shifts toward the side of the road the cursor is on when you release (with snapping on, to the center or so that that edge stays in line). Off: the length set to the left is used, starting at the cursor.");
             yield return Tool("ReplaceReset", "Replace whole segments again, as in the base game.");
@@ -442,7 +443,7 @@ namespace SmoothRoadLaneTransitions
                 case nameof(Setting.Enabled):
                     return ("有効", "2 本の道路がつながる所で車線の数が変わる場合に、間の短いつなぎ目を長く引き伸ばして、車道の端や車線の線が急に折れ曲がらず、少しずつ寄るようにします。横断歩道や信号のある所と、3 本以上の道路が集まる所は変えません。引き伸ばした形はセーブに保存しないので、オフにすると元の形に戻ります。");
                 case nameof(Setting.TaperLength):
-                    return ("つなぎ目幅（一般道）", "片方向で 1 車線増える・減る所のつなぎ目幅です（10〜300m）。差が 2 車線以上のときは、1 車線ごとにこの値の 3 分の 1 を足します。車線が横にずれるだけの所は、ずれの大きさに応じてこの値の 0.4〜2 倍にします。道路が短いときは、取れる長さまでにします。道路ツールでつなぎ目幅を決めた所は、その値のままです。");
+                    return ("つなぎ目幅（一般道）", "車線が増える・減る所のつなぎ目幅です（10〜300m）。増える・減る車線の数にかかわらず、この長さにします。車線が横にずれるだけの所は、ずれの大きさに応じてこの値の 0.4〜2 倍にします。道路が短いときは、取れる長さまでにします。本体の形がもっと長い所は、本体の形のままにします。道路ツールでつなぎ目幅を決めた所は、その値のままです。");
                 case nameof(Setting.HighwayTaperLength):
                     return ("つなぎ目幅（高速道路）", "高速道路どうしのつなぎ目について、上と同じように決めます。");
                 case nameof(Setting.Placement):
@@ -500,9 +501,9 @@ namespace SmoothRoadLaneTransitions
             yield return Tool("Title", "つなぎ目幅");
             yield return Tool("TitleDefault", "つなぎ目幅（既定）");
             yield return Tool("Off", "なし");
-            yield return Tool("Decrease", "置き換える所のつなぎ目幅を短くします。30m までは 5m 刻み、それより上は 10m 刻みです。10m 未満は「なし」（引き伸ばさない）です。下のバーでは 10m 以上を 1m 刻みで決められ、左端は「なし」です。");
-            yield return Tool("Increase", "置き換える所のつなぎ目幅を長くします。30m までは 5m 刻み、それより上は 10m 刻みです。下のバーでは 10m 以上を 1m 刻みで決められます。");
-            yield return Tool("Reset", "既定のつなぎ目幅に戻します。この状態で置き換えた所は、場所ごとのつなぎ目幅がなくなり、既定の値になります。この行は置換モードのときだけ表示します。ほかのモードで引いた道路は、いつも既定の値です。");
+            yield return Tool("Decrease", "置き換える所のつなぎ目幅を短くします。30m までは 5m 刻み、それより上は 10m 刻みです。増える・減る車線の数にかかわらず、この長さになります（道路が短くて取れないときだけ短くなります。本体の形がもっと長いときは本体の形のままにし、「つなぎ目幅（本体の形）」と表示します）。10m 未満は「なし」（引き伸ばさない）です。下のバーでは 10m 以上を 1m 刻みで決められ、左端は「なし」です。");
+            yield return Tool("Increase", "置き換える所のつなぎ目幅を長くします。30m までは 5m 刻み、それより上は 10m 刻みです。増える・減る車線の数にかかわらず、この長さになります（道路が短くて取れないときだけ短くなります。本体の形がもっと長いときは本体の形のままにし、「つなぎ目幅（本体の形）」と表示します）。下のバーでは 10m 以上を 1m 刻みで決められます。");
+            yield return Tool("Reset", "既定のつなぎ目幅に戻します。この状態で置き換えた所は、場所ごとのつなぎ目幅がなくなり、既定の値になります。この行は置換モードのときだけ表示します。ほかのモードで引いた道路は、いつも既定の値です。高速道路とそれ以外の道路は、それぞれの値を覚えています。");
             yield return Tool("ReplaceTitle", "置換する長さ");
             yield return Tool("ReplaceWhole", "全体");
             yield return Tool("ReplaceDecrease", "短くします。30m までは 5m 刻み、それより上は 10m 刻みです。「全体」から押すと、ゲームの道路 1 本の上限の 200m から始まります。下のバーでは 10m 以上を 1m 刻みで決められます。");
@@ -511,6 +512,7 @@ namespace SmoothRoadLaneTransitions
             yield return Tool("ReplaceLengthLabel", "置換する長さ");
             yield return Tool("TaperLengthLabel", "つなぎ目幅");
             yield return Tool("TaperInsideLabel", "外側に入りきらず内側に");
+            yield return Tool("TaperGameLabel", "つなぎ目幅（本体の形）");
             yield return Tool("TaperOutsideTooltip", "置き換えた区間の外側につなぎ目幅を付けます。置き換えた道路は端から端まで本来の幅になり、つなぎ目幅はすべて隣の道路に付きます。隣の道路が短くて入りきらないときは、確定したときに、できる範囲でその先のノードを調整して場所を作ります。同じ種類の道路がまっすぐ続くだけのノードなら、本体と同じように取り除いて 2 本をまとめます。まとめられないときは、ノードを道路に沿って外側へずらします。オフのときは、オプションの「つなぎ目幅を取る側」に従います（既定は中央で、両側に半分ずつ）。つなぎ目ごとに記録します。右折レーンのつなぎ目では、右折レーンの決め方が優先されます。");
             yield return Tool("ReplaceDragTooltip", "道路の上をドラッグして、押した所から離した所までを置き換えます（10m 以上）。ノードから 8m 以内の端はそのノードにそろえ、それ以外の端にはノードを追加します。ドラッグせずにクリックすると、道路 1 本をまるごと置き換えます。本体と同じく、離したときのカーソルが道路のどちら側にあるかで、新しい道路を横にずらします（スナップを入れていれば、中央か、その側の端がそろう位置）。オフのときは、左の長さでカーソルの位置から置き換えます。");
             yield return Tool("ReplaceReset", "通常の置換（道路 1 本まるごと）に戻します。");

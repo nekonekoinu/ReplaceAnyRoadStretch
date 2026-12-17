@@ -16,7 +16,7 @@ In the base game, the road tool's Replace mode always replaces whole segments, f
 Where the number of lanes changes, the short node between the two road types is stretched into a gradual lane taper, so the road edges, lane markings and lanes shift smoothly instead of jumping. This works on ordinary roads and highways, also for roads built in the other modes.
 
 * **Partial replace:** in Replace mode, choose a length (10 to 200 m) or switch on "Drag". An end within 8 m of a node starts at that node; elsewhere a node is added.
-* **Lane taper:** by default 15 m on roads and 100 m on highways for a one-lane change (set in the options). In Replace mode, set a length for the junctions you replace (10 to 300 m, or none).
+* **Lane taper:** by default 15 m on roads and 100 m on highways, however many lanes are added or dropped (set in the options). In Replace mode, set a length for the junctions you replace (10 to 300 m, or none).
 * **Taper outside the stretch replaced:** the road you replace keeps its full width, and the taper goes into the neighboring road. If that road is too short, the mod makes room when you confirm: it removes the next node where the road simply runs on, or moves that node along the road.
 * **Turn lanes:** where a two-way road gains a lane in one direction, the curb side stays straight, so the new lane opens on the center side as a turn lane (right-turn lane in left-hand traffic, left-turn lane in right-hand traffic).
 * **No U-turns at tapered junctions** (option): removes the U-turn connections the game creates in the middle of the road where two road types meet.
@@ -65,7 +65,7 @@ The lane taper is inspired by Smooth Highway Lane Transitions by DEKESKUI. This 
 車線の数が変わる所では、2 種類の道路の間の短いつなぎ目を長く引き伸ばして、車道の端・車線の線・車線が急に折れずに少しずつ寄るようにします（つなぎ目幅）。一般道と高速道路の両方で使え、置換以外のモードで引いた道路にも効きます。
 
 * **部分置換:** 置換モードで長さ（10〜200m）を選ぶか、「ドラッグ」をオンにします。ノードから 8m 以内の端はそのノードから始め、それ以外の端にはノードを追加します。
-* **つなぎ目幅:** 1 車線の差あたりの既定は、一般道 15m、高速道路 100m です（オプションで変更）。置換モードでは、置き換えるつなぎ目の長さ（10〜300m、または、なし）を決められます。
+* **つなぎ目幅:** 既定は、増える・減る車線の数にかかわらず、一般道 15m、高速道路 100m です（オプションで変更）。置換モードでは、置き換えるつなぎ目の長さ（10〜300m、または、なし）を決められます。
 * **置き換えた区間の外側につなぎ目幅を付ける:** 置き換えた道路は本来の幅のままにし、つなぎ目幅は隣の道路に付けます。隣の道路が短いときは、確定時に場所を作ります（道路がそのまま続くだけの先のノードを取り除くか、道路に沿ってずらします）。
 * **右折レーン:** 両方向の道路で片方向だけ車線が増えるとき、歩道側の端をまっすぐにそろえて、増えた車線を中央側の右折レーンにします（右側通行では左折レーン）。
 * **つなぎ目での U ターン禁止**（オプション）: 種類の違う道路どうしのつなぎ目で、本体が道路の途中に作る U ターンの接続を取り除きます。
@@ -102,7 +102,7 @@ Logs/SmoothRoadLaneTransitions.log（AppData/LocalLow/Colossal Order/Cities Skyl
 	</LongDescription>
 	<Thumbnail Value="Properties/Thumbnail.png" />
 	<Tag Value="Code Mod" />
-	<ModVersion Value="1.19.2-beta" />
+	<ModVersion Value="1.20.2-beta" />
 	<GameVersion Value="1.7.*" />
 	<!--The descriptions' "Source code" section points to this link-->
 	<ExternalLink Type="github" Url="https://github.com/nekonekoinu/ReplaceAnyRoadStretch" />

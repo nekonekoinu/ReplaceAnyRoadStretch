@@ -212,6 +212,8 @@ namespace SmoothRoadLaneTransitions
                     continue;
                 }
                 m_TaperTips[shown].value = taper.Length;
+                // 1.20.2: the game's own transition, longer than the length set, is labelled as such.
+                m_TaperTips[shown].label = LocalizedString.Id(LocaleBase.ToolKey + (taper.GameShape ? "TaperGameLabel" : "TaperLengthLabel"));
                 taperGroup.children.Clear();
                 taperGroup.children.Add(m_TaperTips[shown]);
                 if (taper.Inside > 0f)
