@@ -1,0 +1,55 @@
+name: Bug report / 不具合の報告
+description: Something does not work as expected. / 思ったとおりに動かない、エラーが出る、ゲームが落ちる。
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting. The easiest way is the **"Report a problem"** button in the game (Options > Replace Any Road Stretch): it makes a zip of the logs, shows it in File Explorer and opens this form with the versions filled in. Please attach that zip below.
+        Japanese or English is fine.
+
+        報告ありがとうございます。ゲームのオプション（Replace Any Road Stretch）の **「不具合を報告する」** ボタンを押すと、記録をまとめた zip を作ってエクスプローラーで表示し、版を記入した状態でこのページを開きます。その zip を下に添付してください。
+        日本語で書いて大丈夫です。
+  - type: input
+    id: mod-version
+    attributes:
+      label: Mod version / MOD の版
+      description: Filled in by the button. Otherwise see the options page or Paradox Mods. / ボタンから開くと記入済みです。
+      placeholder: "1.21.0 (Paradox Mods)"
+    validations:
+      required: true
+  - type: input
+    id: game-version
+    attributes:
+      label: Game version / ゲームの版
+      placeholder: "1.7.0f1"
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened? / 何が起きましたか
+      description: What you did, what you saw, and what you expected instead. / 何をしたら、何が起きたか。本当はどうなるはずだったか。
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to make it happen / 起こす手順
+      description: Step by step, if you know them. Which road types, which tool mode (Replace, drag), elevated or not, and so on. / 分かれば手順を。道路の種類、ツールのモード（置換、ドラッグ）、高架かどうかなど。
+      placeholder: |
+        1.
+        2.
+        3.
+  - type: textarea
+    id: attachments
+    attributes:
+      label: Logs and screenshots / ログと画面写真
+      description: |
+        Drag the zip made by "Report a problem" here, and screenshots if you have them. Without the button: Logs/SmoothRoadLaneTransitions.log in AppData/LocalLow/Colossal Order/Cities Skylines II.
+        「不具合を報告する」で作った zip と、あれば画面写真をここにドラッグしてください。ボタンを使わないときは、AppData/LocalLow/Colossal Order/Cities Skylines II の中の Logs/SmoothRoadLaneTransitions.log を添付してください。
+  - type: textarea
+    id: other-mods
+    attributes:
+      label: Other mods that change roads or traffic / 道路や交通を変えるほかの MOD
+      description: "For example Traffic, Road Builder, Anarchy, Move It. The zip already lists your code mods. / 例: Traffic、Road Builder、Anarchy、Move It。コード MOD の一覧は zip にも入っています。"
