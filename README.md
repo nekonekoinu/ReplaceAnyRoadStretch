@@ -2,7 +2,7 @@
 
 A code mod for Cities: Skylines II. The road tool's Replace mode can replace any stretch of a road, not only whole segments: a set length from the cursor, or exactly the stretch you drag along. Where the number of lanes changes, the node between the two road types is stretched into a gradual lane taper, so road edges, lane markings and lanes shift smoothly instead of jumping.
 
-**Status: public beta** (game version 1.7). Paradox Mods: *(link after publishing)*
+**Status: public beta** (game version 1.7). Paradox Mods: [Replace Any Road Stretch](https://mods.paradoxplaza.com/mods/172537/Windows)
 
 日本語の説明は[下](#日本語)にあります。
 
@@ -71,7 +71,7 @@ The lane taper is inspired by [Smooth Highway Lane Transitions](https://mods.par
 
 Cities: Skylines II のコード MOD です。道路ツールの置換モードで、道路 1 本まるごとではなく、好きな範囲だけを置き換えられるようにします。範囲は、カーソルから決めた長さか、ドラッグした区間です。車線の数が変わる所では、2 種類の道路の間の接続部分を長く引き伸ばし、車道の端・車線の線・車線が急に折れずに少しずつ寄るようにします（この引き伸ばした部分を「接続区間」と呼びます）。
 
-**公開β版です**（ゲームの版 1.7）。Paradox Mods: *（公開後にリンク）*
+**公開β版です**（ゲームの版 1.7）。Paradox Mods: [Replace Any Road Stretch](https://mods.paradoxplaza.com/mods/172537/Windows)
 
 ### AI の利用について
 
